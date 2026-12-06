@@ -1,12 +1,16 @@
 # MG4 Task Manager
 
 <p align="center">
+<img src="docs/hero.png" width="100%" alt="MG4 Task Manager: le app aperte con il pulsante Chiudi, sopra la home dell'auto · the open apps with the Close button, over the car's home screen">
+</p>
+
+<p align="center">
 <b>Task manager per l'infotainment MG4: vedi le app aperte e le chiudi davvero</b><br>
 <i>Task manager for the MG4 infotainment: see the open apps and really close them</i>
 </p>
 
 <p align="center">
-<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -55,21 +59,37 @@ one you have first.
 Task manager per l'infotainment della **MG4**: mostra le app aperte con la RAM usata e permette di chiuderle davvero,
 una alla volta o tutte insieme. Si apre dall'icona nel launcher o con un **tasto al volante**.
 
-**Indice:** [Cosa fa](#cosa-fa) · [Installazione](#installazione) · [Aggiornamenti](#aggiornamenti) · [MG4 Store](#mg4-store) · [Togliere il Task Manager](#togliere-il-task-manager) · [Comandi utili](#comandi-utili) · [Segnalare un problema](#segnalare-un-problema) · [Sostieni il progetto](#sostieni-il-progetto) · [Versioni](#versioni) · [Cosa arriva](#cosa-arriva)
+**Indice:** [Cosa fa](#cosa-fa) · [Installazione](#installazione) · [Aggiornamenti](#aggiornamenti) · [MG4 Store](#mg4-store) · [Togliere il Task Manager](#togliere-il-task-manager) · [Comandi utili](#comandi-utili) · [Segnalare un problema](#segnalare-un-problema) · [Sostieni il progetto](#sostieni-il-progetto) · [Versioni](#versioni)
 
 ### Cosa fa
 
 - Lista delle app aperte, con l'app in primo piano evidenziata e la RAM usata.
 - **Chiudi** la singola app o **Chiudi tutto**.
 - **Disinstalla** le app che hai installato tu (mai quelle di sistema), vedi sotto.
+- **App dell'auto sempre protette:** launcher, clima, radio, telefono, telecamere 360, CarPlay e Android Auto non si
+  chiudono e non si disinstallano mai, qualunque impostazione tu scelga.
 - **Escludi e nascondi le app di sistema** (radio, navigatore, app dell'auto): attivo di serie.
 - **App escluse a scelta** da «Chiudi tutto» (per esempio DiPlay/CarPlay), dalle Impostazioni o tenendo premuta un'app.
 - **Tasto al volante** configurabile ("Imposta tasto…" e premi il tasto); opzione «solo pressione lunga».
 - **Veloce:** alla riapertura la lista compare subito e le app chiuse spariscono all'istante.
-- **Aggiornamenti automatici**, anche ad app chiusa.
-- **Lingue:** italiano, inglese, spagnolo, portoghese, francese e tedesco. L'app segue la **lingua di sistema**
-  dell'auto (per le altre lingue l'inglese); per sceglierne una diversa: **Impostazioni → Lingua**. Si può tornare in
-  qualsiasi momento ad «Automatica».
+- **Aggiornamenti automatici**, anche ad app chiusa: in Wi-Fi da soli, con la connessione dati dell'auto solo dopo
+  averti chiesto il permesso.
+- **Grafica MG4:** gli stessi colori e lo stesso tema giorno/notte del launcher MG4, come MG4 Clima ed Energia.
+- **8 lingue:** italiano, inglese, spagnolo, tedesco, francese, portoghese, polacco e turco. L'app segue la **lingua
+  di sistema** dell'auto (per le altre lingue l'italiano); per sceglierne una diversa: **Impostazioni → Aspetto e
+  lingua**. Si può tornare in qualsiasi momento ad «Automatica».
+
+#### Impostazioni
+
+Le Impostazioni sono una pagina intera, come nelle altre app MG4: a sinistra le sezioni, a destra le voci.
+
+| Sezione | Cosa trovi |
+|---|---|
+| **App** | escludi le app di sistema, ordine della lista, cosa mostrare, app escluse da «Chiudi tutto» |
+| **Tasto al volante** | imposta o togli il tasto, «solo pressione lunga» |
+| **Disinstalla app** | tutte le app installate da te |
+| **Aspetto e lingua** | tema automatico, giorno o notte; lingua |
+| **Sistema** | modalità ed edizione, accessibilità, aggiornamenti, invio dei log, «Disinstalla Task Manager» |
 
 #### Disinstallare un'app
 
@@ -92,7 +112,7 @@ L'app sceglie da sola, a ogni apertura:
 | Permessi | nessuno da attivare | nessuno da attivare | da attivare una volta |
 
 Con l'edizione normale e ADB, la prima volta l'auto può chiedere «Consentire il debug?»: spunta «Consenti sempre».
-In **Impostazioni → Modalità** vedi quale edizione è installata e se l'accessibilità è attiva; il pulsante **Attiva**
+In **Impostazioni → Sistema** vedi quale edizione è installata e se l'accessibilità è attiva; il pulsante **Attiva**
 la accende (nell'edizione di sistema subito, da sola).
 
 ### Installazione
@@ -120,19 +140,22 @@ adb install -r -f MG4-TaskManager-system.apk
 - Ha permessi ampi (chiudere a forza le app, leggere i processi): installala solo se ti fidi della fonte, cioè di
   questo repository.
 - Scarica l'APK **solo** da questa pagina Release ufficiale, mai da terzi.
-- Gli aggiornamenti **richiedono sempre un tocco** su «Installa»: l'app non si installa mai da sola.
+- Gli aggiornamenti arrivano **solo** da questa pagina Release; con la connessione dati dell'auto l'app chiede sempre
+  prima di scaricarli.
 
 ### Aggiornamenti
 
-All'accensione dell'auto e poi ogni 6 ore (serve internet) l'app controlla se c'è una nuova versione, anche se non è
-aperta. Ogni edizione scarica il proprio aggiornamento.
+All'accensione dell'auto e poi ogni 6 ore l'app controlla se c'è una nuova versione, anche se non è aperta. Ogni
+edizione scarica il proprio aggiornamento.
 
-- **Con ADB:** lo scarica e lo installa da sola.
-- **Senza ADB:** lo scarica e mostra la notifica «Task Manager vX pronto»; un tocco apre la schermata di Android con
-  «Installa».
+- **In Wi-Fi** (anche l'hotspot del telefono): lo scarica da sola. Con ADB lo installa anche da sola; senza ADB mostra
+  la notifica «Task Manager vX pronto» e un tocco apre la schermata di Android con «Installa».
+- **Con la connessione dati dell'auto:** l'auto ha pochi MB di traffico, quindi l'app **non scarica niente da sola**.
+  Ti avvisa con una notifica, ti dice quanto pesa l'aggiornamento e scarica solo se confermi. Se rifiuti, lo scarica
+  appena l'auto trova un Wi-Fi.
 
-In **Impostazioni → Aggiornamenti** si può disattivare il controllo, scegliere se installare da soli o controllare
-subito («Controlla ora»).
+In **Impostazioni → Sistema** si può disattivare il controllo, scegliere se installare da soli o controllare subito
+(«Controlla ora»).
 
 > **Hai la 1.2 normale?** Installa la 1.2.1 a mano una volta, con la chiavetta. Dalla 1.2.1 in poi gli aggiornamenti
 > sono automatici.
@@ -145,7 +168,8 @@ Repository: [ernestomicco2026-cell/store](https://github.com/ernestomicco2026-ce
 
 ### Togliere il Task Manager
 
-Si disinstalla come una normale app, dalle impostazioni di Android o da MG4 Store (cestino). Le app chiuse si
+Si disinstalla da **Impostazioni → Sistema → Disinstalla Task Manager**, oppure come una normale app, dalle
+impostazioni di Android o da MG4 Store (cestino). Le app chiuse si
 riaprono normalmente, e niente dell'auto viene modificato. Per passare all'altra edizione, disinstalla prima questa.
 
 ### Comandi utili
@@ -161,7 +185,9 @@ adb shell dumpsys activity recents | grep "Recent #"
 ### Segnalare un problema
 
 Le segnalazioni si aprono nella sezione [Issues](../../issues). Scrivi il software dell'auto (per esempio SWI68 R69),
-l'edizione installata e la modalità che vedi in **Impostazioni → Modalità**: bastano per capire cosa succede.
+l'edizione installata e la modalità che vedi in **Impostazioni → Sistema**. Puoi anche toccare **Invia log** in
+**Impostazioni → Sistema**: i log contengono solo dati tecnici (modello, software, modalità, esito delle chiusure), mai
+dati personali né la posizione. L'invio automatico si spegne nella stessa pagina.
 
 ### Sostieni il progetto
 
@@ -174,6 +200,15 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.5
+- **8 lingue:** arrivano polacco e turco. Se la lingua dell'auto non c'è, l'app usa l'italiano.
+- **Nuove Impostazioni** a pagina intera, come nelle altre app MG4: sezioni a sinistra, voci a destra.
+- **Grafica MG4:** colori e tema giorno/notte del launcher MG4.
+- **App dell'auto sempre protette:** launcher, clima, radio, telefono, 360, CarPlay e Android Auto non si chiudono e non
+  si disinstallano mai.
+- **Aggiornamenti:** in Wi-Fi da soli; con la connessione dati dell'auto prima chiede, mostrando quanto pesano.
+- **Log:** invio automatico dei dati tecnici per capire i problemi (si può spegnere) e pulsante **Invia log**.
 
 #### 1.4
 - **Edizione di sistema:** attiva da sola l'accessibilità, l'accesso ai dati di utilizzo e l'installazione degli
@@ -201,11 +236,6 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 - Prima versione: lista delle app aperte, chiusura singola e «Chiudi tutto», installazione da chiavetta, app di
   sistema escluse, tasto al volante, aggiornamenti automatici.
 
-### Cosa arriva
-
-- **Passo 1 — prossima versione:** **polacco** e **turco**, così il Task Manager parla le stesse 8 lingue delle altre
-  app MG4.
-
 Molte idee arrivano dalle segnalazioni (issue) degli utenti: grazie!
 
 ---
@@ -215,21 +245,37 @@ Molte idee arrivano dalle segnalazioni (issue) degli utenti: grazie!
 Task manager for the **MG4** infotainment: it shows the open apps with their RAM usage and lets you really close them,
 one at a time or all at once. It opens from the launcher icon or with a **steering-wheel button**.
 
-**Contents:** [Features](#features) · [Installation](#installation) · [Updates](#updates) · [MG4 Store](#mg4-store-1) · [Removing Task Manager](#removing-task-manager) · [Useful commands](#useful-commands) · [Reporting a problem](#reporting-a-problem) · [Support the project](#support-the-project) · [Changelog](#changelog) · [What's coming](#whats-coming)
+**Contents:** [Features](#features) · [Installation](#installation) · [Updates](#updates) · [MG4 Store](#mg4-store-1) · [Removing Task Manager](#removing-task-manager) · [Useful commands](#useful-commands) · [Reporting a problem](#reporting-a-problem) · [Support the project](#support-the-project) · [Changelog](#changelog)
 
 ### Features
 
 - List of open apps, with the foreground app highlighted and RAM usage.
 - **Close** a single app or **Close all**.
 - **Uninstall** the apps you installed (never system apps), see below.
+- **Car apps always protected:** launcher, climate, radio, phone, 360 cameras, CarPlay and Android Auto are never
+  closed or uninstalled, whatever settings you choose.
 - **Exclude and hide system apps** (radio, navigation, car apps): on by default.
 - **Apps excluded by choice** from "Close all" (e.g. DiPlay/CarPlay), from Settings or by long-pressing an app.
 - Configurable **steering-wheel button** ("Set button…" then press the button); "long-press only" option.
 - **Fast:** when reopened the list shows up at once, and closed apps disappear instantly.
-- **Automatic updates**, even when the app is closed.
-- **Languages:** Italian, English, Spanish, Portuguese, French and German. The app follows the car's **system
-  language** (English for any other language); to pick a different one: **Settings → Language**. You can go back to
-  "Automatic" at any time.
+- **Automatic updates**, even when the app is closed: by themselves on Wi-Fi, only after asking you on the car's
+  data connection.
+- **MG4 look:** the same colours and day/night theme as the MG4 launcher, like MG4 Clima and Energia.
+- **8 languages:** Italian, English, Spanish, German, French, Portuguese, Polish and Turkish. The app follows the car's
+  **system language** (Italian for any other language); to pick a different one: **Settings → Look and language**.
+  You can go back to "Automatic" at any time.
+
+#### Settings
+
+Settings is a full page, as in the other MG4 apps: sections on the left, items on the right.
+
+| Section | What you find |
+|---|---|
+| **Apps** | exclude system apps, list order, what to show, apps excluded from "Close all" |
+| **Steering-wheel button** | set or remove the button, "long-press only" |
+| **Uninstall apps** | all the apps you installed |
+| **Look and language** | automatic, day or night theme; language |
+| **System** | mode and edition, accessibility, updates, sending logs, "Uninstall Task Manager" |
 
 #### Uninstalling an app
 
@@ -252,7 +298,7 @@ The app picks by itself every time it opens:
 | Permissions | none to enable | none to enable | enable once |
 
 With the normal edition and ADB, the first time the car may ask "Allow debugging?": check "Always allow".
-In **Settings → Mode** you can see which edition is installed and whether accessibility is on; the **Enable** button
+In **Settings → System** you can see which edition is installed and whether accessibility is on; the **Enable** button
 turns it on (in the system edition at once, by itself).
 
 ### Installation
@@ -280,18 +326,21 @@ adb install -r -f MG4-TaskManager-system.apk
 - It has broad permissions (force-stop apps, read processes): install it only if you trust the source, i.e. this
   repository.
 - Download the APK **only** from this official Releases page, never from third parties.
-- Updates **always require a tap** on "Install": the app never installs itself.
+- Updates come **only** from this Releases page; on the car's data connection the app always asks before downloading
+  them.
 
 ### Updates
 
-At power-on and then every 6 hours (internet needed) the app checks for a new version, even when it isn't open. Each
-edition downloads its own update.
+At power-on and then every 6 hours the app checks for a new version, even when it isn't open. Each edition downloads
+its own update.
 
-- **With ADB:** it downloads and installs it by itself.
-- **Without ADB:** it downloads it and shows the notification "Task Manager vX ready"; a tap opens Android's screen
-  with "Install".
+- **On Wi-Fi** (phone hotspot included): it downloads it by itself. With ADB it installs it by itself too; without ADB
+  it shows the notification "Task Manager vX ready" and a tap opens Android's screen with "Install".
+- **On the car's data connection:** the car has only a few MB of traffic, so the app **downloads nothing by itself**.
+  It tells you with a notification, shows how big the update is and downloads only if you confirm. If you say no, it
+  downloads it as soon as the car finds a Wi-Fi.
 
-In **Settings → Updates** you can turn checking off, choose whether to install automatically, or check right away
+In **Settings → System** you can turn checking off, choose whether to install automatically, or check right away
 ("Check now").
 
 > **Have the normal 1.2?** Install 1.2.1 by hand once, with the USB stick. From 1.2.1 on, updates are automatic.
@@ -304,7 +353,8 @@ Repository: [ernestomicco2026-cell/store](https://github.com/ernestomicco2026-ce
 
 ### Removing Task Manager
 
-It uninstalls like a normal app, from the Android settings or from MG4 Store (bin). Closed apps reopen normally, and
+It uninstalls from **Settings → System → Uninstall Task Manager**, or like a normal app, from the Android settings
+or from MG4 Store (bin). Closed apps reopen normally, and
 nothing in the car is changed. To switch to the other edition, uninstall this one first.
 
 ### Useful commands
@@ -320,7 +370,9 @@ adb shell dumpsys activity recents | grep "Recent #"
 ### Reporting a problem
 
 Reports go in the [Issues](../../issues) section. Write the car's software (for example SWI68 R69), the installed
-edition and the mode shown in **Settings → Mode**: that's enough to understand what's going on.
+edition and the mode shown in **Settings → System**. You can also tap **Send logs** in **Settings → System**: logs only
+hold technical data (model, software, mode, closing results), never personal data or your location. Automatic sending
+can be turned off on the same page.
 
 ### Support the project
 
@@ -333,6 +385,15 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.5
+- **8 languages:** Polish and Turkish arrive. If the car's language isn't available, the app uses Italian.
+- **New full-page Settings**, as in the other MG4 apps: sections on the left, items on the right.
+- **MG4 look:** colours and day/night theme of the MG4 launcher.
+- **Car apps always protected:** launcher, climate, radio, phone, 360, CarPlay and Android Auto are never closed or
+  uninstalled.
+- **Updates:** by themselves on Wi-Fi; on the car's data connection it asks first, showing the download size.
+- **Logs:** automatic sending of technical data to understand problems (can be turned off) and a **Send logs** button.
 
 #### 1.4
 - **System edition:** turns on accessibility, usage access and update installs by itself, with no menus and no ADB.
@@ -359,10 +420,5 @@ Even just **€2** is a great help to keep developing and testing new versions i
 #### 1.0
 - First version: list of open apps, single close and "Close all", install from a USB stick, system apps excluded,
   steering-wheel button, automatic updates.
-
-### What's coming
-
-- **Step 1 — next version:** **Polish** and **Turkish**, so Task Manager speaks the same 8 languages as the other MG4
-  apps.
 
 Many ideas come from users' reports (issues): thank you!

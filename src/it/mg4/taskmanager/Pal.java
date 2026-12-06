@@ -1,0 +1,235 @@
+package it.mg4.taskmanager;
+
+import android.app.Activity;
+import android.app.UiModeManager;
+import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.provider.Settings;
+import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * Grafica MG4 (1.5): palette fissa da ui/Theme.java del launcher SWI68 (la stessa di MG4 Energia, Clima e Browser),
+ * nessun colore nuovo. Tema giorno/notte: quello applicato dal launcher MG4 (SWI68/SWI133 UiModeManager, SWI69/SWI132
+ * Settings.System SKIN_THEME_CONFIG: 0 = scuro, 1 = chiaro), oppure scelto a mano in Impostazioni → Aspetto e lingua.
+ * Misure in px della schermata di progetto 1920×720, riportate allo schermo vero con px().
+ */
+final class Pal {
+    static final String THEME_PREF = "theme";   // "auto" (predefinito), "day", "night"
+    static final String SKIN_KEY = "SKIN_THEME_CONFIG";
+
+    static final Typeface REG = Typeface.create("sans-serif", Typeface.NORMAL);
+    static final Typeface MED = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
+
+    final boolean day;
+    final int bg, panel, chip, track, text, sub, glow, shadow, battery, warm, warmBg, overlay;
+    private final float scale;
+    private final Context c;
+    /** Fonte del tema, per il log. */
+    final String source;
+
+    Pal(Context c) {
+        this.c = c;
+        String[] src = new String[1];
+        day = isDay(c, src);
+        source = src[0];
+        if (day) {
+            bg = 0xFFE6E8EB; panel = 0xFFFFFFFF; chip = 0xFFF1F3F5; track = 0xFFE1E4E8; text = 0xFF111318; sub = 0xFF555C66;
+            glow = 0xFFC9D3E0; overlay = 0xEBFFFFFF; shadow = 0x1A000000; battery = 0xFF1E9E5A; warm = 0xFFFF7A3D; warmBg = 0xFFFFF1EA;
+        } else {
+            bg = 0xFF0A0B0D; panel = 0xFF15171B; chip = 0xFF1E2126; track = 0xFF262A30; text = 0xFFF2F3F5; sub = 0xFF9BA1A9;
+            glow = 0xFF1F2A3A; overlay = 0xEB15171B; shadow = 0x8C000000; battery = 0xFF34C77B; warm = 0xFFFF7A3D; warmBg = 0xFF2E241F;
+        }
+        DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        float sx = dm.widthPixels / 1920f, sy = dm.heightPixels / 720f;
+        float s = Math.min(sx, sy);
+        scale = s > 0.2f ? s : 1f;
+    }
+
+    // ------------------------------------------------------------------------------------------------ tema
+
+    /** true = giorno. src[0] riceve la fonte (per il log). */
+    static boolean isDay(Context c, String[] src) {
+        String pref = Adb.prefs(c).getString(THEME_PREF, "auto");
+        if ("day".equals(pref)) {
+            src[0] = "scelto a mano (giorno)";
+            return true;
+        }
+        if ("night".equals(pref)) {
+            src[0] = "scelto a mano (notte)";
+            return false;
+        }
+        int n = systemNight(c);
+        if (n >= 0) {
+            src[0] = (Model.saic(c) ? "UiModeManager" : SKIN_KEY) + " (" + (n == 1 ? "notte" : "giorno") + ")";
+            return n == 0;
+        }
+        boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        src[0] = "configurazione di Android (" + (night ? "notte" : "giorno") + ")";
+        return !night;
+    }
+
+    /** Tema scritto nel sistema dal launcher MG4: 1 = notte, 0 = giorno, -1 = non c'è. */
+    static int systemNight(Context c) {
+        if (Model.saic(c)) {   // SWI68 / SWI133
+            try {
+                UiModeManager um = (UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
+                int m = um.getNightMode();
+                return m == UiModeManager.MODE_NIGHT_YES ? 1 : m == UiModeManager.MODE_NIGHT_NO ? 0 : -1;
+            } catch (Throwable e) {
+                return -1;
+            }
+        }
+        try {   // SWI69 / SWI132
+            int v = Settings.System.getInt(c.getContentResolver(), SKIN_KEY, -1);
+            return v == 0 ? 1 : v == 1 ? 0 : -1;
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    /** Sfondo della finestra e colore delle barre di sistema come la palette. */
+    void applyWindow(Activity a) {
+        a.getWindow().getDecorView().setBackgroundColor(bg);
+        try {
+            a.getWindow().setStatusBarColor(bg);
+            a.getWindow().setNavigationBarColor(bg);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ misure
+
+    /** Misura della schermata di progetto 1920×720 → pixel veri. */
+    int px(float design) {
+        return Math.round(design * scale);
+    }
+
+    // ------------------------------------------------------------------------------------------------ elementi
+
+    GradientDrawable round(int color, float radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(px(radius));
+        return g;
+    }
+
+    TextView text(String s, float size, int color, Typeface tf) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size));
+        t.setTextColor(color);
+        t.setTypeface(tf);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    /** Testo su una riga, tagliato con … se non ci sta. */
+    TextView line(String s, float size, int color, Typeface tf) {
+        TextView t = text(s, size, color, tf);
+        t.setSingleLine(true);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        return t;
+    }
+
+    /** Bottone pieno (azione principale): fondo colore del testo, scritta colore del riquadro. */
+    TextView filled(String s, View.OnClickListener l) {
+        return pill(s, text, panel, l);
+    }
+
+    /** Bottone normale: fondo chip, scritta testo. */
+    TextView plain(String s, View.OnClickListener l) {
+        return pill(s, chip, text, l);
+    }
+
+    /** Bottone di pericolo (Disinstalla, Chiudi tutto): fondo chip, scritta calda. */
+    TextView danger(String s, View.OnClickListener l) {
+        return pill(s, chip, warm, l);
+    }
+
+    private TextView pill(String s, int fill, int fg, View.OnClickListener l) {
+        TextView t = text(s, 26, fg, MED);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setBackground(round(fill, 36));
+        t.setPadding(px(30), 0, px(30), 0);
+        t.setMinWidth(px(150));
+        t.setMinHeight(px(72));
+        t.setOnClickListener(l);
+        return t;
+    }
+
+    /** Bottone di scelta (impostazioni): scelto = pieno colore del testo, gli altri del colore del riquadro. */
+    TextView choice(String s, boolean selected, View.OnClickListener l) {
+        TextView t = text(s, 24, selected ? panel : text, REG);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setBackground(round(selected ? text : panel, 14));
+        t.setPadding(px(22), 0, px(22), 0);
+        t.setMinWidth(px(120));
+        t.setMinHeight(px(60));
+        t.setOnClickListener(l);
+        return t;
+    }
+
+    /** Bottone tondo con la X, per chiudere (72×72, in alto a destra come nelle altre app MG4). */
+    TextView closeX(String descr, View.OnClickListener l) {
+        TextView t = text("✕", 34, text, REG);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(round(chip, 36));
+        t.setContentDescription(descr);
+        t.setOnClickListener(l);
+        return t;
+    }
+
+    LinearLayout.LayoutParams lp(int w, int h) {
+        return new LinearLayout.LayoutParams(w, h);
+    }
+
+    /** Interruttore come nelle impostazioni del launcher MG4 (88×48, a destra delle voci). */
+    final class Toggle extends View {
+        boolean on, enabled = true;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+
+        Toggle(boolean on) {
+            super(c);
+            this.on = on;
+            setMinimumWidth(px(88));
+            setMinimumHeight(px(48));
+        }
+
+        @Override
+        protected void onMeasure(int w, int h) {
+            setMeasuredDimension(px(88), px(48));
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float w = getWidth(), h = getHeight();
+            p.setColor(on ? (enabled ? text : sub) : track);
+            r.set(0, 0, w, h);
+            cv.drawRoundRect(r, h / 2, h / 2, p);
+            p.setColor(on ? panel : 0xFFFFFFFF);
+            float rad = h * 19f / 48f;
+            cv.drawCircle(on ? w - h / 2 : h / 2, h / 2, rad, p);
+        }
+
+        void set(boolean v) {
+            on = v;
+            invalidate();
+        }
+    }
+}

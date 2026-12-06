@@ -3,3 +3,6 @@ __pycache__/
 *.apk
 *.keystore
 *.jks
+tools/log-token.txt
+tools/log-relay.txt
+tools/*.jar

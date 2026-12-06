@@ -82,6 +82,7 @@ public final class KeyHub {
                 .putString("key_id", id)
                 .putString("key_desc", desc)
                 .apply();
+        Diag.event(c, "tasto: impostato " + desc + " (" + (SRC_A11Y.equals(src) ? "accessibilità" : "getevent") + ")");
     }
 
     public static void clear(Context c) {
@@ -137,7 +138,9 @@ public final class KeyHub {
         MAIN.post(new Runnable() {
             @Override
             public void run() {
+                boolean open = MainActivity.visible;
                 MainActivity.toggle(c.getApplicationContext());
+                Diag.event(c, "tasto: premuto · " + (open ? "chiudo" : "apro") + " il Task Manager");
             }
         });
     }

@@ -126,7 +126,7 @@ public class KeyService extends AccessibilityService {
         KeyService s = instance;
         if (s == null || s.current != null) return false;
         s.queue.clear();
-        s.queue.addAll(pkgs);
+        s.queue.addAll(Protect.filter(s, pkgs, null));   // 1.5: mai le app dell'auto
         s.onDone = onDone;
         s.next();
         return true;

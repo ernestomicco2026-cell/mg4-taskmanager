@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Impacchetta l'APK senza Android SDK/aapt: genera manifest e risorse in formato binario Android,
 li unisce a classes.dex e all'icona. La firma si fa poi con jarsigner (schema v1, ok per Android 9)."""
+import json
 import os
 import struct
 import sys
@@ -26,8 +27,6 @@ T_REF, T_STRING, T_INT_DEC, T_INT_HEX, T_BOOL = 0x01, 0x03, 0x10, 0x11, 0x12
 
 ID_DRAWABLE_IC = 0x7F010000
 ID_XML_KEYS = 0x7F020000
-ID_STR_A11Y_LABEL = 0x7F030000
-ID_STR_A11Y_DESC = 0x7F030001
 THEME_DEVICE_DEFAULT_NO_ACTION_BAR = 0x01030129
 
 
@@ -219,22 +218,26 @@ def arsc(types):
     return struct.pack("<HHII", 0x0002, 12, 12 + len(table_body), 1) + table_body
 
 
-# Testi del servizio di accessibilità (si vedono in Impostazioni → Accessibilità dell'auto).
-# Default (nessuna lingua) = inglese; le altre lingue seguono la lingua di sistema.
-A11Y_STRINGS = {
-    None: ("Task Manager - steering-wheel button",
-           "Lets Task Manager see open apps, close them by tapping «Force stop» and open with a steering-wheel button. It doesn't read or send your data."),
-    "it": ("Task Manager - tasto al volante",
-           "Permette al Task Manager di vedere le app aperte, chiuderle premendo «Forza interruzione» e aprirsi con un tasto del volante. Non legge né invia i tuoi dati."),
-    "es": ("Task Manager - botón del volante",
-           "Permite a Task Manager ver las apps abiertas, cerrarlas pulsando «Forzar detención» y abrirse con un botón del volante. No lee ni envía tus datos."),
-    "pt": ("Task Manager - botão do volante",
-           "Permite que o Task Manager veja os apps abertos, feche-os tocando em «Forçar parada» e abra com um botão do volante. Não lê nem envia os seus dados."),
-    "fr": ("Task Manager - bouton au volant",
-           "Permet à Task Manager de voir les apps ouvertes, de les fermer en appuyant sur « Forcer l'arrêt » et de s'ouvrir avec un bouton au volant. Ne lit ni n'envoie vos données."),
-    "de": ("Task Manager - Lenkradtaste",
-           "Ermöglicht Task Manager, geöffnete Apps zu sehen, sie über „Beenden erzwingen“ zu schließen und sich mit einer Lenkradtaste zu öffnen. Liest oder sendet keine Daten."),
-}
+# Testi dell'app in 8 lingue: res/strings.json, generato da tools/i18n.py (lì si scrivono e si traducono).
+# La configurazione predefinita (nessuna lingua) è l'italiano, la lingua di riserva dell'app.
+def load_strings():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "res", "strings.json")
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    assert data["first_id"] == 0x7F030000, "il tipo string deve essere il terzo (id 0x7F03xxxx)"
+    keys = data["keys"]
+    configs = [(None, dict(zip(keys, data["values"][data["default"]])))]
+    for lang in data["langs"]:
+        configs.append((lang, dict(zip(keys, data["values"][lang]))))
+    return keys, configs
+
+
+STRING_KEYS, STRING_CONFIGS = load_strings()
+
+
+def sid(key):
+    """Id della risorsa string (stesso ordine di S.java)."""
+    return 0x7F030000 + STRING_KEYS.index(key)
 
 
 # ------------------------------------------------------------------ icona
@@ -296,7 +299,8 @@ def main(build):
         E("uses-permission", [("android:name", "android.permission.WRITE_SECURE_SETTINGS")]),
         E("uses-permission", [("android:name", "android.permission.MANAGE_APP_OPS_MODES")]),
         E("uses-permission", [("android:name", "android.permission.UPDATE_APP_OPS_STATS")]),
-        E("application", [("android:label", "Task Manager"), ("android:icon", Ref(ID_DRAWABLE_IC)),
+        E("application", [("android:name", PKG + ".App"), ("android:label", "Task Manager"),
+                          ("android:icon", Ref(ID_DRAWABLE_IC)),
                           ("android:theme", Ref(THEME_DEVICE_DEFAULT_NO_ACTION_BAR))], [
             E("activity", [("android:name", PKG + ".MainActivity"), ("android:label", "Task Manager"),
                            ("android:exported", True), ("android:launchMode", 2),
@@ -307,8 +311,13 @@ def main(build):
                     E("category", [("android:name", "android.intent.category.LAUNCHER")]),
                 ]),
             ]),
+            E("activity", [("android:name", PKG + ".SettingsActivity"), ("android:label", "Task Manager"),
+                           ("android:exported", False), ("android:excludeFromRecents", True),
+                           ("android:configChanges", Hex(config_changes))], [
+                E("meta-data", [("android:name", "distractionOptimized"), ("android:value", True)]),
+            ]),
             E("service", [("android:name", PKG + ".KeyService"),
-                          ("android:label", Ref(ID_STR_A11Y_LABEL)),
+                          ("android:label", Ref(sid("a11y_label"))),
                           ("android:permission", "android.permission.BIND_ACCESSIBILITY_SERVICE"),
                           ("android:exported", True)], [
                 E("intent-filter", [], [
@@ -333,7 +342,7 @@ def main(build):
     ])
 
     a11y = E("accessibility-service", [
-        ("android:description", Ref(ID_STR_A11Y_DESC)),
+        ("android:description", Ref(sid("a11y_desc"))),
         ("android:accessibilityEventTypes", Hex(0x20)),       # typeWindowStateChanged
         ("android:accessibilityFeedbackType", Hex(0x10)),     # feedbackGeneric
         ("android:notificationTimeout", 100),
@@ -348,8 +357,7 @@ def main(build):
         "resources.arsc": arsc([
             ("drawable", ["ic"], [(None, {"ic": "res/drawable/ic.png"})]),
             ("xml", ["tm_keys"], [(None, {"tm_keys": "res/xml/tm_keys.xml"})]),
-            ("string", ["a11y_label", "a11y_desc"],
-             [(lang, {"a11y_label": lab, "a11y_desc": desc}) for lang, (lab, desc) in A11Y_STRINGS.items()]),
+            ("string", STRING_KEYS, STRING_CONFIGS),
         ]),
     }
     icon_path = os.path.join(build, "ic.png")

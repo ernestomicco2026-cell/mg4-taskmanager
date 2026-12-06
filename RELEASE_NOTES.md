@@ -1,57 +1,93 @@
 <!-- lang:it -->
 ### 🇮🇹 Italiano
 
-- **Edizione di sistema:** attiva da sola l'accessibilità, l'accesso ai dati di utilizzo e l'installazione degli aggiornamenti, senza menu e senza ADB. Funziona anche sulle SWI68 R67, R71 e R73, dove i menu di Android sono bloccati
-- Gli altri servizi di accessibilità già attivi (launcher, altre app) restano come sono
-- **Impostazioni → Modalità:** mostra l'edizione installata e se l'accessibilità è attiva, con il pulsante **Attiva**
-- **Edizione normale:** se il menu Accessibilità non è raggiungibile e ADB non c'è, consiglia l'edizione di sistema
+- **8 lingue:** arrivano polacco e turco. Se la lingua dell'auto non c'è, l'app usa l'italiano
+- **Nuove Impostazioni** a pagina intera, come nelle altre app MG4: sezioni a sinistra, voci a destra
+- **Grafica MG4:** colori e tema giorno/notte del launcher MG4
+- **App dell'auto sempre protette:** launcher, clima, radio, telefono, 360, CarPlay e Android Auto non si chiudono e non si disinstallano mai
+- **Aggiornamenti:** in Wi-Fi da soli; con la connessione dati dell'auto prima chiede, mostrando quanto pesano
+- **Log:** invio automatico dei dati tecnici per capire i problemi (si spegne in **Impostazioni → Sistema**) e pulsante **Invia**. Mai dati personali
 
 ---
 
 <!-- lang:en -->
 ### 🇬🇧 English
 
-- **System edition:** turns on accessibility, usage access and update installs by itself, with no menus and no ADB. Works on SWI68 R67, R71 and R73 too, where the Android menus are locked
-- Other accessibility services already on (launcher, other apps) stay as they are
-- **Settings → Mode:** shows the installed edition and whether accessibility is on, with an **Enable** button
-- **Normal edition:** if the Accessibility menu can't be reached and there's no ADB, it suggests the system edition
+- **8 languages:** Polish and Turkish arrive. If the car's language isn't available, the app uses Italian
+- **New full-page Settings**, as in the other MG4 apps: sections on the left, items on the right
+- **MG4 look:** colours and day/night theme of the MG4 launcher
+- **Car apps always protected:** launcher, climate, radio, phone, 360, CarPlay and Android Auto are never closed or uninstalled
+- **Updates:** by themselves on Wi-Fi; on the car's data connection it asks first, showing the download size
+- **Logs:** automatic sending of technical data to understand problems (turn it off in **Settings → System**) and a **Send** button. Never personal data
 
 ---
 
 <!-- lang:es -->
 ### 🇪🇸 Español
 
-- **Edición de sistema:** activa sola la accesibilidad, el acceso a datos de uso y la instalación de actualizaciones, sin menús y sin ADB. Funciona también en las SWI68 R67, R71 y R73, donde los menús de Android están bloqueados
-- Los demás servicios de accesibilidad ya activos (launcher, otras apps) se quedan como están
-- **Ajustes → Modo:** muestra la edición instalada y si la accesibilidad está activa, con el botón **Activar**
-- **Edición normal:** si el menú Accesibilidad no es accesible y no hay ADB, recomienda la edición de sistema
-
----
-
-<!-- lang:pt -->
-### 🇵🇹 Português
-
-- **Edição de sistema:** ativa sozinha a acessibilidade, o acesso aos dados de uso e a instalação das atualizações, sem menus e sem ADB. Funciona também nas SWI68 R67, R71 e R73, onde os menus do Android estão bloqueados
-- Os outros serviços de acessibilidade já ativos (launcher, outros apps) ficam como estão
-- **Configurações → Modo:** mostra a edição instalada e se a acessibilidade está ativa, com o botão **Ativar**
-- **Edição normal:** se o menu Acessibilidade não estiver acessível e não houver ADB, recomenda a edição de sistema
-
----
-
-<!-- lang:fr -->
-### 🇫🇷 Français
-
-- **Édition système :** active d'elle-même l'accessibilité, l'accès aux données d'utilisation et l'installation des mises à jour, sans menus et sans ADB. Fonctionne aussi sur les SWI68 R67, R71 et R73, où les menus Android sont bloqués
-- Les autres services d'accessibilité déjà actifs (launcher, autres apps) restent tels quels
-- **Paramètres → Mode :** affiche l'édition installée et si l'accessibilité est active, avec le bouton **Activer**
-- **Édition normale :** si le menu Accessibilité n'est pas accessible et qu'il n'y a pas d'ADB, elle recommande l'édition système
+- **8 idiomas:** llegan el polaco y el turco. Si el idioma del coche no está disponible, la app usa el italiano
+- **Nuevos Ajustes** a pantalla completa, como en las demás apps MG4: secciones a la izquierda, opciones a la derecha
+- **Estilo MG4:** colores y tema día/noche del launcher MG4
+- **Apps del coche siempre protegidas:** launcher, climatización, radio, teléfono, 360, CarPlay y Android Auto nunca se cierran ni se desinstalan
+- **Actualizaciones:** solas con Wi-Fi; con la conexión de datos del coche primero pregunta y muestra cuánto pesan
+- **Registros:** envío automático de datos técnicos para entender los problemas (se desactiva en **Ajustes → Sistema**) y botón **Enviar**. Nunca datos personales
 
 ---
 
 <!-- lang:de -->
 ### 🇩🇪 Deutsch
 
-- **System-Edition:** aktiviert Bedienungshilfe, Nutzungszugriff und Update-Installation selbst, ohne Menüs und ohne ADB. Funktioniert auch auf SWI68 R67, R71 und R73, wo die Android-Menüs gesperrt sind
-- Andere bereits aktive Bedienungshilfen (Launcher, andere Apps) bleiben unverändert
-- **Einstellungen → Modus:** zeigt die installierte Edition und ob die Bedienungshilfe aktiv ist, mit der Taste **Aktivieren**
-- **Normale Edition:** Ist das Bedienungshilfen-Menü nicht erreichbar und kein ADB vorhanden, empfiehlt sie die System-Edition
+- **8 Sprachen:** Polnisch und Türkisch kommen dazu. Gibt es die Sprache des Fahrzeugs nicht, nutzt die App Italienisch
+- **Neue Einstellungen** als ganze Seite wie in den anderen MG4-Apps: Bereiche links, Einträge rechts
+- **MG4-Design:** Farben und Tag-/Nachtdesign des MG4-Launchers
+- **Fahrzeug-Apps immer geschützt:** Launcher, Klima, Radio, Telefon, 360, CarPlay und Android Auto werden nie geschlossen oder deinstalliert
+- **Updates:** im WLAN von selbst; über die Datenverbindung des Fahrzeugs fragt die App zuerst und zeigt die Größe
+- **Logs:** automatisches Senden technischer Daten zur Fehlersuche (abschaltbar unter **Einstellungen → System**) und Taste **Senden**. Nie persönliche Daten
+
+---
+
+<!-- lang:pt -->
+### 🇵🇹 Português
+
+- **8 idiomas:** chegam o polaco e o turco. Se o idioma do carro não existir, a app usa o italiano
+- **Novas Definições** em ecrã inteiro, como nas outras apps MG4: secções à esquerda, opções à direita
+- **Estilo MG4:** cores e tema dia/noite do launcher MG4
+- **Apps do carro sempre protegidas:** launcher, climatização, rádio, telefone, 360, CarPlay e Android Auto nunca se fecham nem se desinstalam
+- **Atualizações:** sozinhas em Wi-Fi; com a ligação de dados do carro primeiro pergunta, mostrando o tamanho
+- **Registos:** envio automático de dados técnicos para perceber os problemas (desliga-se em **Definições → Sistema**) e botão **Enviar**. Nunca dados pessoais
+
+---
+
+<!-- lang:fr -->
+### 🇫🇷 Français
+
+- **8 langues :** le polonais et le turc arrivent. Si la langue de la voiture n'existe pas, l'app utilise l'italien
+- **Nouveaux Réglages** en pleine page, comme dans les autres apps MG4 : rubriques à gauche, options à droite
+- **Style MG4 :** couleurs et thème jour/nuit du launcher MG4
+- **Apps de la voiture toujours protégées :** launcher, climatisation, radio, téléphone, 360, CarPlay et Android Auto ne se ferment et ne se désinstallent jamais
+- **Mises à jour :** toutes seules en Wi-Fi ; avec la connexion données de la voiture, l'app demande d'abord en indiquant la taille
+- **Journaux :** envoi automatique de données techniques pour comprendre les problèmes (désactivable dans **Réglages → Système**) et bouton **Envoyer**. Jamais de données personnelles
+
+---
+
+<!-- lang:tr -->
+### 🇹🇷 Türkçe
+
+- **8 dil:** Lehçe ve Türkçe eklendi. Aracın dili yoksa uygulama İtalyanca kullanır
+- **Yeni Ayarlar** tam sayfa, diğer MG4 uygulamalarındaki gibi: bölümler solda, seçenekler sağda
+- **MG4 görünümü:** MG4 launcher'ın renkleri ve gündüz/gece teması
+- **Araç uygulamaları her zaman korunur:** launcher, klima, radyo, telefon, 360, CarPlay ve Android Auto asla kapatılmaz ve kaldırılmaz
+- **Güncellemeler:** Wi-Fi'da kendiliğinden; aracın veri bağlantısında önce boyutunu göstererek sorar
+- **Kayıtlar:** sorunları anlamak için teknik verilerin otomatik gönderimi (**Ayarlar → Sistem** bölümünden kapatılır) ve **Gönder** düğmesi. Asla kişisel veri yok
+
+---
+
+<!-- lang:pl -->
+### 🇵🇱 Polski
+
+- **8 języków:** dochodzą polski i turecki. Jeśli języka auta nie ma, aplikacja używa włoskiego
+- **Nowe Ustawienia** na całym ekranie, jak w innych aplikacjach MG4: sekcje po lewej, opcje po prawej
+- **Wygląd MG4:** kolory i motyw dzień/noc launchera MG4
+- **Aplikacje auta zawsze chronione:** launcher, klimatyzacja, radio, telefon, 360, CarPlay i Android Auto nigdy nie są zamykane ani odinstalowywane
+- **Aktualizacje:** przez Wi-Fi same; przy transmisji danych auta najpierw pyta i pokazuje rozmiar
+- **Dzienniki:** automatyczne wysyłanie danych technicznych do diagnozy problemów (wyłącza się w **Ustawienia → System**) i przycisk **Wyślij**. Nigdy danych osobowych

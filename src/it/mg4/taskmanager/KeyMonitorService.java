@@ -22,6 +22,8 @@ public class KeyMonitorService extends Service {
     private static final Pattern EV = Pattern.compile("^(/dev/input/\\S+):\\s+EV_KEY\\s+(\\S+)\\s+(DOWN|UP)");
     static final int ICON = 0x7f010000; // @drawable/ic
 
+    /** Ascolto getevent acceso (per la verifica del tasto al volante). */
+    static volatile boolean running;
     private volatile boolean stop;
     private volatile AdbClient client;
     private Thread worker;
@@ -41,16 +43,15 @@ public class KeyMonitorService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Lang.init(this);
+        L.init(this);
+        running = true;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        nm.createNotificationChannel(new NotificationChannel("keys", Lang.tr("Tasto al volante", "Steering-wheel button",
-                "Botón del volante", "Botão do volante", "Bouton au volant", "Lenkradtaste"), NotificationManager.IMPORTANCE_MIN));
+        nm.createNotificationChannel(new NotificationChannel("keys", L.s(S.ch_key), NotificationManager.IMPORTANCE_MIN));
         PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0);
         Notification n = new Notification.Builder(this, "keys")
                 .setSmallIcon(ICON)
                 .setContentTitle("Task Manager")
-                .setContentText(Lang.tr("In ascolto del tasto al volante", "Listening for the steering-wheel button",
-                "Esperando el botón del volante", "Aguardando o botão do volante", "À l'écoute du bouton au volant", "Warte auf die Lenkradtaste"))
+                .setContentText(L.s(S.k_listening))
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .build();
@@ -100,6 +101,7 @@ public class KeyMonitorService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         stop = true;
         AdbClient c = client;
         if (c != null) c.close();

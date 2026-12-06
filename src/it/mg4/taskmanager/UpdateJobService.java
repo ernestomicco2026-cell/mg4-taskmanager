@@ -15,15 +15,19 @@ import android.content.Intent;
 import java.io.File;
 
 /**
- * Controllo aggiornamenti in background (all'accensione dell'auto e ogni 6 ore).
- * Con ADB l'aggiornamento si installa da solo; senza ADB viene scaricato e una notifica
- * chiede un tocco per installarlo.
+ * Aggiornamenti in background (all'accensione e ogni 6 ore).
+ * 1.5, regola di tutte le app MG4: il controllo della versione (pochi byte) si fa con qualunque rete; lo
+ * scaricamento automatico solo in Wi-Fi. Con la connessione dati dell'auto arriva solo una notifica che chiede l'ok,
+ * con il peso dell'APK, e un lavoro NETWORK_TYPE_UNMETERED lo scarica da solo appena c'è il Wi-Fi.
+ * Scaricato l'APK: con ADB si installa da solo; senza ADB una notifica chiede un tocco.
  */
 public class UpdateJobService extends JobService {
 
     private static final int JOB_PERIODIC = 1;
     private static final int JOB_SOON = 2;
+    static final int JOB_WIFI = 3;
     private static final int NOTIF_ID = 2;
+    static final String EXTRA_DATA_OFFER = "update_data_offer";
 
     /** Programma il controllo periodico (idempotente) e uno a breve, se è passato abbastanza tempo. */
     public static void schedule(Context c) {
@@ -32,7 +36,7 @@ public class UpdateJobService extends JobService {
         ComponentName cn = new ComponentName(c, UpdateJobService.class);
         if (js.getPendingJob(JOB_PERIODIC) == null) {
             js.schedule(new JobInfo.Builder(JOB_PERIODIC, cn)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)   // solo il controllo: pochi byte
                     .setPeriodic(6L * 60 * 60 * 1000)
                     .setPersisted(true)
                     .build());
@@ -46,14 +50,41 @@ public class UpdateJobService extends JobService {
         }
     }
 
+    /** Scaricamento appena c'è il Wi-Fi (NETWORK_TYPE_UNMETERED), dopo un controllo fatto con i dati dell'auto. */
+    static void scheduleWifi(Context c) {
+        JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (js == null || js.getPendingJob(JOB_WIFI) != null) return;
+        js.schedule(new JobInfo.Builder(JOB_WIFI, new ComponentName(c, UpdateJobService.class))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)
+                .setPersisted(true)
+                .build());
+    }
+
+    /** Per la verifica nel log: lavori programmati e loro rete. */
+    static String jobsState(Context c) {
+        JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (js == null) return "JobScheduler assente";
+        StringBuilder sb = new StringBuilder();
+        JobInfo p = js.getPendingJob(JOB_PERIODIC), w = js.getPendingJob(JOB_WIFI);
+        sb.append("controllo ").append(p == null ? "non programmato" : net(p.getNetworkType()));
+        sb.append(" · scaricamento automatico ").append(w == null ? "nessuno in attesa" : net(w.getNetworkType()));
+        return sb.toString();
+    }
+
+    private static String net(int t) {
+        return t == JobInfo.NETWORK_TYPE_UNMETERED ? "solo Wi-Fi" : t == JobInfo.NETWORK_TYPE_ANY ? "qualsiasi rete" : "rete " + t;
+    }
+
     @Override
     public boolean onStartJob(final JobParameters params) {
+        final boolean wifiJob = params.getJobId() == JOB_WIFI;
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    runCheck(getApplicationContext());
-                } catch (Exception ignored) {
+                    runCheck(getApplicationContext(), wifiJob);
+                } catch (Exception e) {
+                    Diag.daily(getApplicationContext(), "upd_err", "aggiornamento: controllo non riuscito (" + e.getMessage() + ")");
                 }
                 jobFinished(params, false);
             }
@@ -66,15 +97,27 @@ public class UpdateJobService extends JobService {
         return true;
     }
 
-    static void runCheck(Context c) throws Exception {
-        Lang.init(c);
+    static void runCheck(Context c, boolean wifiJob) throws Exception {
+        L.init(c);
         if (!Updater.autoEnabled(c)) return;
         Updater.Release r = Updater.pending(c);
         if (r == null) {
-            r = Updater.checkNewer(c);
+            r = Updater.checkNewer(c);   // pochi byte: si fa con qualunque rete
             if (r == null) return;
+            String net = Net.kind(c);
+            if (!Net.WIFI.equals(net)) {
+                // dati dell'auto: niente scaricamento automatico, si chiede (anche per gli aggiornamenti obbligatori)
+                if (!r.tag.equals(Adb.prefs(c).getString("data_asked", ""))) {
+                    Adb.prefs(c).edit().putString("data_asked", r.tag).apply();
+                    Diag.event(c, "aggiornamento.rete: " + net + " · " + r.tag + " (" + r.size + " byte) · chiesto");
+                    notifyData(c, r);
+                }
+                scheduleWifi(c);
+                return;
+            }
             Updater.download(c, r, null);
             Updater.setPending(c, r);
+            Diag.event(c, "aggiornamento.rete: wifi · " + r.tag + " scaricata da sola" + (wifiJob ? " (arrivato il Wi-Fi)" : ""));
         }
         File apk = Updater.downloadedFile(c);
         if (Updater.autoInstall(c)) {
@@ -82,6 +125,7 @@ public class UpdateJobService extends JobService {
                 Adb.exec(c, "true", null);
                 // Silenzioso; riapre l'app solo se era sullo schermo
                 Updater.install(c, apk, null, MainActivity.visible);
+                Diag.event(c, "aggiornamento: installazione di " + r.tag + " con ADB");
                 return;
             } catch (java.io.IOException noAdb) {
                 // senza ADB serve un tocco: notifica qui sotto
@@ -90,20 +134,37 @@ public class UpdateJobService extends JobService {
         notifyReady(c, r);
     }
 
-    private static void notifyReady(Context c, Updater.Release r) {
+    private static NotificationManager channel(Context c) {
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
-        nm.createNotificationChannel(new NotificationChannel("updates", Lang.tr("Aggiornamenti", "Updates",
-                "Actualizaciones", "Atualizações", "Mises à jour", "Updates"),
-                NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel("updates", L.s(S.ch_updates), NotificationManager.IMPORTANCE_DEFAULT));
+        return nm;
+    }
+
+    private static void notifyReady(Context c, Updater.Release r) {
+        NotificationManager nm = channel(c);
         Intent open = new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_INSTALL_UPDATE, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c, "updates")
                 .setSmallIcon(KeyMonitorService.ICON)
-                .setContentTitle("Task Manager " + r.tag + Lang.tr(" pronto", " ready",
-                " listo", " pronto", " prêt", " bereit"))
-                .setContentText(Lang.tr("Tocca per installare l'aggiornamento", "Tap to install the update",
-                "Toca para instalar la actualización", "Toque para instalar a atualização", "Touchez pour installer la mise à jour", "Tippe, um das Update zu installieren"))
+                .setContentTitle(L.f(S.up_notify_ready_title, r.tag))
+                .setContentText(L.s(S.up_notify_ready_text))
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build();
+        nm.notify(NOTIF_ID, n);
+    }
+
+    /** Con i dati dell'auto: notifica con il peso; il tocco apre la finestra che chiede l'ok. */
+    private static void notifyData(Context c, Updater.Release r) {
+        NotificationManager nm = channel(c);
+        Intent open = new Intent(c, MainActivity.class).putExtra(EXTRA_DATA_OFFER, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, 2, open, PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification n = new Notification.Builder(c, "updates")
+                .setSmallIcon(KeyMonitorService.ICON)
+                .setContentTitle(L.f(S.up_notify_data_title, r.tag))
+                .setContentText(L.f(S.up_notify_data_text, Net.size(r.size)))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build();

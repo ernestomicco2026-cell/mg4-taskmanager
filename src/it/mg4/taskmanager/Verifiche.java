@@ -1,0 +1,124 @@
+package it.mg4.taskmanager;
+
+import android.content.Context;
+import android.util.DisplayMetrics;
+
+import java.util.List;
+
+/**
+ * 1.5: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto» (che non conta come
+ * errore). Stanno in cima alla diagnostica inviata e si scrivono nel log all'avvio. Testi in italiano: servono ai log.
+ */
+final class Verifiche {
+    static final String SI = "✓", NO = "✗", ND = "non disponibile su questa auto";
+
+    private Verifiche() {
+    }
+
+    /** Le 8 lingue: ogni lingua ha i suoi testi (titolo di Sistema e app) e la lingua in uso è quella giusta. */
+    static String lingue(Context c) {
+        StringBuilder missing = new StringBuilder();
+        int ok = 0;
+        java.util.Set<String> seen = new java.util.HashSet<String>();
+        for (String lang : L.CODES) {
+            String t = L.in(c, lang, S.sec_uninstall);
+            if (t.isEmpty()) missing.append(missing.length() > 0 ? "," : "").append(lang);
+            else {
+                ok++;
+                seen.add(t);
+            }
+        }
+        String chosen = L.chosen(c);
+        String expect = L.resolve(chosen);
+        boolean right = expect.equals(L.code());
+        String tail = " (in uso " + L.code() + ", scelta " + (chosen.isEmpty() ? "automatica, sistema " + L.systemLanguage() : chosen) + ")";
+        if (missing.length() > 0) return NO + " mancano i testi di " + missing + tail;
+        if (seen.size() < 7) return NO + " testi uguali in troppe lingue (" + seen.size() + " diversi su 8)" + tail;
+        if (!right) return NO + " lingua in uso " + L.code() + " invece di " + expect + tail;
+        return SI + " " + ok + "/8 lingue" + tail;
+    }
+
+    /** Modalità di chiusura: quella in uso e se ha quello che le serve. */
+    static String modalita(Context c) {
+        boolean system = Updater.isSystemEdition(c);
+        String mode = Diag.sp(c).getString("mode", "?");
+        if (SysPriv.available(c)) return SI + " sistema: permesso di chiusura concesso dalla firma" + (system ? "" : " (strano: edizione normale)");
+        if (system) return NO + " edizione di sistema ma permesso di chiusura assente (firma non riconosciuta dall'auto)";
+        if ("completa (ADB)".equals(mode)) return SI + " completa: ADB raggiungibile";
+        if (KeyService.running) return SI + " base: accessibilità attiva, chiusura con «Forza interruzione»";
+        return NO + " base senza accessibilità: si chiudono solo le app in background";
+    }
+
+    /** Tasto al volante: impostato e con il suo ascolto acceso. */
+    static String tasto(Context c) {
+        String src = Adb.prefs(c).getString("key_src", null);
+        if (src == null) return ND + " (nessun tasto impostato)";
+        if (KeyHub.SRC_A11Y.equals(src)) return KeyService.running ? SI + " tramite accessibilità, servizio attivo"
+                : NO + " tramite accessibilità, ma il servizio è spento";
+        return KeyMonitorService.running ? SI + " tramite getevent, ascolto attivo" : NO + " tramite getevent, ascolto spento";
+    }
+
+    /** Elenco protetto: le app dell'auto installate sono tutte protette (non si chiudono, non si disinstallano). */
+    static String protette(Context c) {
+        List<String> inst = Protect.installed(c);
+        if (inst.isEmpty()) return ND + " (nessuna app dell'auto trovata: non è un'infotainment MG4?)";
+        int bad = 0;
+        for (String p : inst) if (!Protect.isProtected(c, p) || Uninstall.allowed(c, p)) bad++;
+        String home = Tasks.homePackage(c.getPackageManager());
+        boolean homeOk = home == null || Protect.isProtected(c, home);
+        StringBuilder names = new StringBuilder();
+        for (int i = 0; i < inst.size() && i < 40; i++) names.append(i > 0 ? "," : "").append(inst.get(i));
+        if (bad > 0 || !homeOk) return NO + " " + bad + " app dell'auto non protette" + (homeOk ? "" : ", home " + home + " non protetta");
+        return SI + " " + inst.size() + " app dell'auto protette, home " + home + " · " + names;
+    }
+
+    /** Rete degli aggiornamenti: lavori programmati e connessione di adesso. */
+    static String rete(Context c) {
+        String jobs = UpdateJobService.jobsState(c);
+        boolean ok = jobs.startsWith("controllo qualsiasi rete") && !jobs.contains("scaricamento automatico qualsiasi rete");
+        if (!Updater.autoEnabled(c)) return ND + " (controllo automatico spento) · connessione " + Net.kind(c);
+        return (ok ? SI : NO) + " " + jobs + " · connessione " + Net.kind(c);
+    }
+
+    /** Invio dei log: chiave del ponte presente nell'APK e ultimo esito. */
+    static String log(Context c) {
+        if (!LogSend.configured()) return NO + " chiave o indirizzo del ponte assenti in questo APK";
+        String last = LogSend.lastResult(c);
+        if (last.contains("non accetta")) return NO + " " + last;
+        return (last.contains("riuscito") || "mai".equals(last) ? SI : NO) + " configurato · automatico "
+                + (LogSend.autoEnabled(c) ? "acceso" : "spento") + " · ultimo " + last;
+    }
+
+    /** Schermo: misure e scala rispetto alla schermata di progetto 1920×720. */
+    static String schermo(Context c) {
+        DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        int w = dm.widthPixels, h = dm.heightPixels;
+        boolean ok = w >= 1200 && w >= h;
+        return (ok ? SI : NO) + " " + w + "×" + h + " (scala " + String.format(java.util.Locale.US, "%.2f",
+                Math.min(w / 1920f, h / 720f)) + ")";
+    }
+
+    /** Tema: fonte e giorno/notte. */
+    static String tema(Context c) {
+        String[] src = new String[1];
+        boolean day = Pal.isDay(c, src);
+        return SI + " " + (day ? "giorno" : "notte") + " da " + src[0];
+    }
+
+    /** Tutte le righe, per la diagnostica. */
+    static String all(Context c) {
+        return "verifica.lingue: " + lingue(c) + "\n"
+                + "verifica.modalita: " + modalita(c) + "\n"
+                + "verifica.tasto: " + tasto(c) + "\n"
+                + "verifica.protette: " + protette(c) + "\n"
+                + "verifica.rete_aggiornamenti: " + rete(c) + "\n"
+                + "verifica.log: " + log(c) + "\n"
+                + "verifica.schermo: " + schermo(c) + "\n"
+                + "verifica.tema: " + tema(c);
+    }
+
+    /** All'avvio della schermata: le righe nel log di Android (MG4 Collaudo le legge da lì). */
+    static void toLog(Context c) {
+        for (String line : all(c).split("\n")) android.util.Log.i(Diag.TAG, line);
+    }
+}

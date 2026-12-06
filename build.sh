@@ -18,9 +18,58 @@ KEYSTORE_PASS="${KEYSTORE_PASS:-taskmanager}"
 PLATFORM_KEYSTORE="${PLATFORM_KEYSTORE:-signing/platform.keystore}"
 PLATFORM_PASS="${PLATFORM_PASS:-platform}"
 
-rm -rf build && mkdir -p build/classes
+rm -rf build && mkdir -p build/classes build/gen/it/mg4/taskmanager
+
+# Testi in 8 lingue: tools/i18n.py genera res/strings.json (risorse) e src/.../S.java (identificativi).
+python3 tools/i18n.py
+
+# Invio dei log tramite il ponte Cloudflare (come le altre app MG4): chiave in tools/log-token.txt o MG4_LOG_TOKEN,
+# indirizzo in tools/log-relay.txt o MG4_LOG_RELAY. Nessuno dei due è nel repository né viene stampato: diventano
+# una classe generata in build/gen (offuscata con XOR), cancellata subito dopo la compilazione.
+LOGCFG=build/gen/it/mg4/taskmanager/LogConfig.java
+trap 'rm -f "$LOGCFG"' EXIT
+python3 - tools/log-token.txt tools/log-relay.txt "$LOGCFG" <<'PY'
+import os, random, re, sys
+src, rsrc, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+def leggi(path, env):
+    if os.path.exists(path):
+        return open(path).read().strip(), path
+    return os.environ.get(env, "").strip(), "variabile " + env
+tok, fonte = leggi(src, "MG4_LOG_TOKEN")
+relay, rfonte = leggi(rsrc, "MG4_LOG_RELAY")
+tok = re.sub(r"[^A-Za-z0-9_\-]", "", tok)
+relay = relay.rstrip("/")
+if relay and not re.fullmatch(r"https://[A-Za-z0-9.\-]+(/[A-Za-z0-9._\-/]*)?", relay):
+    print("    ATTENZIONE: indirizzo del ponte non valido (deve iniziare con https://): non usato.")
+    relay = ""
+if tok.startswith(("ghp_", "github_pat_", "gho_", "ghs_")):
+    print("    ERRORE: la chiave dei log è un token GitHub, non la chiave del ponte. Mai token GitHub nell'APK.")
+    sys.exit(1)
+def enc(txt):
+    key = [random.randrange(1, 255) for _ in txt]
+    return [ord(ch) ^ key[i] for i, ch in enumerate(txt)], key
+ta, tb = enc(tok)
+ra, rb = enc(relay)
+j = lambda v: ",".join(map(str, v))
+open(dst, "w").write(
+    "package it.mg4.taskmanager;\n\n/** Generato da build.sh: non modificare, non salvare in git. */\n"
+    "final class LogConfig {\n    private LogConfig() {\n    }\n\n"
+    "    private static final int[] A = {%s};\n    private static final int[] B = {%s};\n"
+    "    private static final int[] C = {%s};\n    private static final int[] D = {%s};\n\n"
+    "    private static String dec(int[] x, int[] y) {\n        char[] c = new char[x.length];\n"
+    "        for (int i = 0; i < x.length; i++) c[i] = (char) (x[i] ^ y[i]);\n        return new String(c);\n    }\n\n"
+    "    /** Chiave del ponte dei log. */\n    static String token() {\n        return dec(A, B);\n    }\n\n"
+    "    /** Indirizzo base del ponte dei log (https://...), senza / finale. */\n    static String relay() {\n        return dec(C, D);\n    }\n}\n"
+    % (j(ta), j(tb), j(ra), j(rb)))
+print("    chiave del ponte dei log: " + ("presente (da %s)" % fonte if tok else "ASSENTE"))
+print("    indirizzo del ponte dei log: " + ("presente (da %s)" % rfonte if relay else "ASSENTE"))
+if not tok or not relay:
+    print("    ATTENZIONE: compilo lo stesso, ma questo APK NON invierà i log.")
+PY
+
 javac -source 8 -target 8 -encoding UTF-8 -Xlint:-options -bootclasspath "$ANDROID_JAR" \
-      -d build/classes $(find src -name "*.java")
+      -d build/classes $(find src build/gen -name "*.java")
+rm -f "$LOGCFG"   # non lascio in giro il sorgente con la chiave
 
 if [ -n "$D8" ]; then
   (cd build/classes && jar cf ../classes.jar .)

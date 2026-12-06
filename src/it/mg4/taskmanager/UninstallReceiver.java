@@ -12,7 +12,7 @@ public class UninstallReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent intent) {
-        Lang.init(c);
+        L.init(c);
         String pkg = intent.getStringExtra(EXTRA_PKG);
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
@@ -28,6 +28,6 @@ public class UninstallReceiver extends BroadcastReceiver {
         }
         boolean ok = status == PackageInstaller.STATUS_SUCCESS;
         if (ok) Uninstall.done(pkg);
-        MainActivity.onUninstallResult(pkg, ok, ok ? null : intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+        Flows.onReceiverResult(c, pkg, ok, ok ? null : intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
     }
 }

@@ -37,6 +37,7 @@ public final class Uninstall {
     /** True solo per le app installate dall'utente (non di sistema, non aggiornamenti di app di sistema, non noi). */
     public static boolean allowed(Context c, String pkg) {
         if (pkg == null || pkg.equals(c.getPackageName())) return false;
+        if (Protect.isProtected(c, pkg)) return false;   // 1.5: le app dell'auto e la home in uso, mai
         try {
             ApplicationInfo ai = c.getPackageManager().getApplicationInfo(pkg, 0);
             return isUserApp(ai);
@@ -53,7 +54,7 @@ public final class Uninstall {
     public static List<ApplicationInfo> userApps(Context c) {
         List<ApplicationInfo> out = new ArrayList<ApplicationInfo>();
         for (ApplicationInfo ai : c.getPackageManager().getInstalledApplications(0)) {
-            if (isUserApp(ai) && !ai.packageName.equals(c.getPackageName())) out.add(ai);
+            if (isUserApp(ai) && !ai.packageName.equals(c.getPackageName()) && !Protect.isProtected(c, ai.packageName)) out.add(ai);
         }
         return out;
     }
@@ -62,9 +63,7 @@ public final class Uninstall {
     public static int start(Context c, String pkg, AdbClient.AuthListener l) {
         lastError = null;
         if (!allowed(c, pkg)) {
-            lastError = Lang.tr("Le app di sistema non si possono disinstallare", "System apps can't be uninstalled",
-                    "Las apps del sistema no se pueden desinstalar", "Os apps do sistema não podem ser desinstalados",
-                    "Les apps système ne peuvent pas être désinstallées", "System-Apps können nicht deinstalliert werden");
+            lastError = L.s(S.t_sys_no_uninstall);
             return FAILED;
         }
         // Edizione di sistema: permesso di firma DELETE_PACKAGES

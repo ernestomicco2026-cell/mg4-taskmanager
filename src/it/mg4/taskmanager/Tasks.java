@@ -375,9 +375,12 @@ public final class Tasks {
 
     /** Chiusura istantanea: modalità sistema se disponibile, altrimenti ADB. False se nessuna delle due. */
     public static boolean killInstant(Context ctx, List<String> pkgs, AdbClient.AuthListener l) {
+        pkgs = Protect.filter(ctx, pkgs, null);   // 1.5: le app dell'auto non si chiudono mai, da nessuna strada
         if (pkgs.isEmpty()) return true;
-        if (SysPriv.available(ctx)) return SysPriv.forceStop(ctx, pkgs);
-        return killAdb(ctx, pkgs, l);
+        String before = Protect.a11ySnapshot(ctx);
+        boolean ok = SysPriv.available(ctx) ? SysPriv.forceStop(ctx, pkgs) : killAdb(ctx, pkgs, l);
+        if (ok) Protect.a11yRestore(ctx, before, pkgs, l);   // Android spegne l'accessibilità delle app chiuse
+        return ok;
     }
 
     public static boolean killAdb(Context ctx, List<String> pkgs, AdbClient.AuthListener l) {
@@ -398,6 +401,7 @@ public final class Tasks {
 
     /** Modalità base: libera i processi in background (le app in uso potrebbero restare attive). */
     public static void killBackground(Context ctx, List<String> pkgs) {
+        pkgs = Protect.filter(ctx, pkgs, null);
         ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
         for (String p : pkgs) {
             try {

@@ -76,7 +76,11 @@ jobs:
         if: steps.key.outputs.ok == 'true'
         env:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          # chiave e indirizzo del ponte dei log (secret del repository): senza, l'APK non invia i log
+          MG4_LOG_TOKEN: ${{ secrets.MG4_LOG_TOKEN }}
+          MG4_LOG_RELAY: ${{ secrets.MG4_LOG_RELAY }}
         run: |
+          python3 tools/controlla-testi.py
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-28/android.jar"
           export D8="$ANDROID_HOME/build-tools/34.0.0/d8"
           export KEYSTORE=release.keystore

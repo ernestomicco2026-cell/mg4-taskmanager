@@ -18,8 +18,8 @@ for apk in MG4-TaskManager.apk MG4-TaskManager-system.apk; do
   "$BUILD_TOOLS/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > build/manifest.txt
   "$BUILD_TOOLS/aapt2" dump xmltree --file res/xml/tm_keys.xml "$apk" > /dev/null
   "$BUILD_TOOLS/aapt2" dump resources "$apk" > build/resources.txt
-  # testi del servizio di accessibilità: default (inglese) + 5 lingue
-  for cfg in "" it es pt fr de; do
+  # testi: predefiniti (italiano) + 8 lingue
+  for cfg in "" it en es de pt fr tr pl; do
     n=$(grep -cE "^[[:space:]]*\($cfg\) \"" build/resources.txt || true)
     [ "$n" -ge 2 ] || { echo "Mancano i testi per la lingua '${cfg:-default}'" >&2; cat build/resources.txt >&2; exit 1; }
   done

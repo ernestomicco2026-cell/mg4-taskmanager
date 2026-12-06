@@ -132,8 +132,7 @@ public final class Updater {
         try {
             int code = h.getResponseCode();
             if (code == 404) return null; // nessuna release pubblicata
-            if (code != 200) throw new IOException(Lang.tr("GitHub ha risposto ", "GitHub responded ",
-                "GitHub ha respondido ", "O GitHub respondeu ", "GitHub a répondu ", "GitHub hat geantwortet: ") + code);
+            if (code != 200) throw new IOException(L.f(S.up_err_github, code));
             String body = readAll(h.getInputStream());
             JSONObject o = new JSONObject(body);
             Release r = new Release();
@@ -153,8 +152,7 @@ public final class Updater {
             }
             return r;
         } catch (org.json.JSONException e) {
-            throw new IOException(Lang.tr("Risposta di GitHub non valida", "Invalid response from GitHub",
-                "Respuesta de GitHub no válida", "Resposta do GitHub inválida", "Réponse de GitHub non valide", "Ungültige Antwort von GitHub"));
+            throw new IOException(L.s(S.up_err_bad));
         } finally {
             h.disconnect();
         }
@@ -162,13 +160,11 @@ public final class Updater {
 
     public static File download(Context c, Release r, Progress p) throws IOException {
         File dir = c.getExternalCacheDir();
-        if (dir == null) throw new IOException(Lang.tr("Memoria non disponibile", "Storage not available",
-                "Almacenamiento no disponible", "Armazenamento não disponível", "Stockage non disponible", "Speicher nicht verfügbar"));
+        if (dir == null) throw new IOException(L.s(S.up_err_storage));
         File out = new File(dir, "update.apk");
         HttpURLConnection h = open(r.apkUrl);
         try {
-            if (h.getResponseCode() != 200) throw new IOException(Lang.tr("Download fallito (", "Download failed (",
-                "Descarga fallida (", "Falha no download (", "Échec du téléchargement (", "Download fehlgeschlagen (") + h.getResponseCode() + ")");
+            if (h.getResponseCode() != 200) throw new IOException(L.f(S.up_err_download, h.getResponseCode()));
             long total = r.size > 0 ? r.size : h.getContentLength();
             InputStream in = h.getInputStream();
             OutputStream os = new FileOutputStream(out);
@@ -184,8 +180,7 @@ public final class Updater {
                         if (pct != lastPct) p.onProgress(lastPct = pct);
                     }
                 }
-                if (r.size > 0 && done != r.size) throw new IOException(Lang.tr("Download incompleto", "Incomplete download",
-                "Descarga incompleta", "Download incompleto", "Téléchargement incomplet", "Download unvollständig"));
+                if (r.size > 0 && done != r.size) throw new IOException(L.s(S.up_err_incomplete));
             } finally {
                 os.close();
                 in.close();
