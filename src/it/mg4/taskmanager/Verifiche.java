@@ -84,9 +84,11 @@ final class Verifiche {
     static String log(Context c) {
         if (!LogSend.configured()) return NO + " chiave o indirizzo del ponte assenti in questo APK";
         String last = LogSend.lastResult(c);
-        if (last.contains("non accetta")) return NO + " " + last;
+        if (last.contains("non accetta") || last.contains("rifiuta")) return NO + " " + last;
+        long pausa = Diag.sp(c).getLong("pause_until", 0) - System.currentTimeMillis();
         return (last.contains("riuscito") || "mai".equals(last) ? SI : NO) + " configurato · automatico "
-                + (LogSend.autoEnabled(c) ? "acceso" : "spento") + " · ultimo " + last;
+                + (LogSend.autoEnabled(c) ? "acceso" : "spento") + " · ultimo " + last
+                + (pausa > 0 ? " · in pausa ancora " + (pausa / 60000) + " min" : "");
     }
 
     /** Schermo: misure e scala rispetto alla schermata di progetto 1920×720. */
@@ -105,6 +107,19 @@ final class Verifiche {
         return SI + " " + (day ? "giorno" : "notte") + " da " + src[0];
     }
 
+    /** 1.5.1: icona sul modello di MG4 Energia (riquadro 96 dp): Android trova l'icona della densità dello schermo. */
+    static String icona(Context c) {
+        try {
+            android.graphics.drawable.Drawable d = c.getPackageManager().getApplicationIcon(c.getPackageName());
+            float dp = d.getIntrinsicWidth() / c.getResources().getDisplayMetrics().density;
+            boolean ok = d.getIntrinsicWidth() > 0 && Math.abs(dp - 96f) <= 2f;
+            return (ok ? SI : NO) + " " + d.getIntrinsicWidth() + "×" + d.getIntrinsicHeight() + " px = "
+                    + Math.round(dp) + " dp (atteso 96 dp, densità " + c.getResources().getDisplayMetrics().densityDpi + ")";
+        } catch (Throwable e) {
+            return NO + " icona non leggibile (" + e.getClass().getSimpleName() + ")";
+        }
+    }
+
     /** Tutte le righe, per la diagnostica. */
     static String all(Context c) {
         return "verifica.lingue: " + lingue(c) + "\n"
@@ -114,7 +129,8 @@ final class Verifiche {
                 + "verifica.rete_aggiornamenti: " + rete(c) + "\n"
                 + "verifica.log: " + log(c) + "\n"
                 + "verifica.schermo: " + schermo(c) + "\n"
-                + "verifica.tema: " + tema(c);
+                + "verifica.tema: " + tema(c) + "\n"
+                + "verifica.icona: " + icona(c);
     }
 
     /** All'avvio della schermata: le righe nel log di Android (MG4 Collaudo le legge da lì). */

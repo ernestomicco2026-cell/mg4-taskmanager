@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 public class KeyMonitorService extends Service {
 
     private static final Pattern EV = Pattern.compile("^(/dev/input/\\S+):\\s+EV_KEY\\s+(\\S+)\\s+(DOWN|UP)");
-    static final int ICON = 0x7f010000; // @drawable/ic
+    static final int ICON = 0x7f010000; // @mipmap/ic (tipo 1 delle risorse, stesso id di prima)
 
     /** Ascolto getevent acceso (per la verifica del tasto al volante). */
     static volatile boolean running;

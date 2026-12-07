@@ -156,17 +156,19 @@ def axml(root):
 
 # ------------------------------------------------------------------ resources.arsc
 
-def res_config(lang=None):
-    """ResTable_config di 64 byte: solo la lingua (es. "it"), oppure tutto zero = default."""
+def res_config(q=None):
+    """ResTable_config di 64 byte: la lingua (es. "it"), la densità (numero, es. 240 = hdpi) o tutto zero = default."""
     c = bytearray(64)
     struct.pack_into("<I", c, 0, 64)
-    if lang:
-        c[8:10] = lang.encode("ascii")  # imsi (4 byte) poi locale: language[2], country[2]
+    if isinstance(q, int):
+        struct.pack_into("<H", c, 14, q)  # screenType: orientation, touchscreen, density[2]
+    elif q:
+        c[8:10] = q.encode("ascii")  # imsi (4 byte) poi locale: language[2], country[2]
     return bytes(c)
 
 
 def arsc(types):
-    """types: lista di (type_name, keys, [(lang|None, {key: valore stringa})]).
+    """types: lista di (type_name, keys, [(lingua|densità|None, {key: valore stringa})]).
     I tipi prendono gli id 1.. nell'ordine dato, le voci 0.. nell'ordine di keys.
     Ogni configurazione deve definire tutte le chiavi; le stringhe variano per lingua."""
     values = []
@@ -187,8 +189,13 @@ def arsc(types):
     chunks = b""
     for ti, (t, ks, configs) in enumerate(types):
         n = len(ks)
-        localized = len(configs) > 1
-        spec_flags = 0x0004 if localized else 0  # ACONFIGURATION_LOCALE: la voce cambia con la lingua
+        qs = [q for q, _ in configs if q is not None]
+        if any(isinstance(q, int) for q in qs):
+            spec_flags = 0x0100  # ACONFIGURATION_DENSITY: la voce cambia con la densità
+        elif qs:
+            spec_flags = 0x0004  # ACONFIGURATION_LOCALE: la voce cambia con la lingua
+        else:
+            spec_flags = 0
         chunks += struct.pack("<HHIBBHI", 0x0202, 16, 16 + 4 * n, ti + 1, 0, 0, n)
         chunks += b"".join(struct.pack("<I", spec_flags) for _ in ks)
         for lang, vals in configs:
@@ -242,28 +249,44 @@ def sid(key):
 
 # ------------------------------------------------------------------ icona
 
-def icon(path, size=192):
-    s = 4  # supersampling
-    S = size * s
+# Icona sul modello di MG4 Energia (regola del 06/12, uguale per tutte le app MG4): riquadro scuro 96 × 96 dp con
+# angoli di 20 dp e nessun margine, simbolo bianco grande al centro (riquadro y 14-82), riga del colore dell'app
+# sotto (x 20-76, y 86-90). Colori della palette MG4: fondo 15171B, simbolo F2F3F5, riga E5484D (rosso «chiudi» del
+# launcher). Simbolo: l'elenco delle app aperte con la X di chiusura.
+ICON_BG, ICON_FG, ICON_LINE = (0x15, 0x17, 0x1B, 255), (0xF2, 0xF3, 0xF5, 255), (0xE5, 0x48, 0x4D, 255)
+# densità Android -> lato in pixel (96 dp)
+ICON_DENSITIES = [(160, 96), (240, 144), (320, 192), (480, 288), (640, 384)]
+DENSITY_NAMES = {160: "mdpi", 240: "hdpi", 320: "xhdpi", 480: "xxhdpi", 640: "xxxhdpi"}
+
+
+def icon_name(dens):
+    return "res/mipmap-%s-v4/ic.png" % DENSITY_NAMES[dens]
+
+
+def icon(path, px):
+    s = 8  # supersampling
+    S = px * s
+    u = S / 96.0
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, S - 1, S - 1), radius=int(S * 0.22), fill=(22, 30, 38, 255))
-    # tre "righe" di app
-    bar_x0, bar_x1 = int(S * 0.18), int(S * 0.62)
-    for i, col in enumerate([(43, 182, 115), (90, 160, 230), (240, 180, 60)]):
-        y = int(S * (0.24 + i * 0.19))
-        h = int(S * 0.12)
-        d.rounded_rectangle((bar_x0, y, bar_x0 + h, y + h), radius=int(h * 0.25), fill=col + (255,))
-        d.rounded_rectangle((bar_x0 + int(h * 1.35), y + int(h * 0.3), bar_x1, y + int(h * 0.7)),
-                            radius=int(h * 0.2), fill=(200, 210, 220, 255))
-    # badge "chiudi"
-    cx, cy, r = int(S * 0.74), int(S * 0.70), int(S * 0.16)
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(229, 72, 77, 255))
-    w = int(S * 0.035)
-    k = int(r * 0.45)
-    d.line((cx - k, cy - k, cx + k, cy + k), fill=(255, 255, 255, 255), width=w)
-    d.line((cx - k, cy + k, cx + k, cy - k), fill=(255, 255, 255, 255), width=w)
-    im.resize((size, size), Image.LANCZOS).save(path, optimize=True)
+
+    def box(b, r, f):
+        d.rounded_rectangle([b[0] * u, b[1] * u, b[2] * u, b[3] * u], radius=r * u, fill=f)
+
+    box((0, 0, 96, 96), 20, ICON_BG)
+    for y in (14, 33):                       # due righe dell'elenco: icona dell'app e nome
+        box((16, y, 30, y + 14), 4, ICON_FG)
+        box((36, y + 3, 80, y + 11), 4, ICON_FG)
+    box((16, 52, 30, 66), 4, ICON_FG)        # terza riga, più corta: lascia posto alla X
+    box((36, 55, 52, 63), 4, ICON_FG)
+    w = 7.5 * u                              # X di chiusura (x 58-80, y 54-76)
+    a, b, c, e = 58 * u, 54 * u, 80 * u, 76 * u
+    d.line([a, b, c, e], fill=ICON_FG, width=int(w))
+    d.line([a, e, c, b], fill=ICON_FG, width=int(w))
+    for x, y in ((a, b), (c, e), (a, e), (c, b)):
+        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=ICON_FG)
+    d.rectangle([20 * u, 86 * u, 76 * u, 90 * u], fill=ICON_LINE)   # riga del colore dell'app
+    im.resize((px, px), Image.LANCZOS).save(path, optimize=True)
 
 
 # ------------------------------------------------------------------ main
@@ -355,21 +378,24 @@ def main(build):
         "AndroidManifest.xml": axml(manifest),
         "res/xml/tm_keys.xml": axml(a11y),
         "resources.arsc": arsc([
-            ("drawable", ["ic"], [(None, {"ic": "res/drawable/ic.png"})]),
+            # tipo 1 (id 0x7F01…, come prima): icona per ogni densità; la predefinita è quella mdpi
+            ("mipmap", ["ic"], [(None, {"ic": "res/mipmap-mdpi-v4/ic.png"})]
+             + [(dens, {"ic": icon_name(dens)}) for dens, _ in ICON_DENSITIES]),
             ("xml", ["tm_keys"], [(None, {"tm_keys": "res/xml/tm_keys.xml"})]),
             ("string", STRING_KEYS, STRING_CONFIGS),
         ]),
     }
-    icon_path = os.path.join(build, "ic.png")
-    icon(icon_path)
-    files["res/drawable/ic.png"] = open(icon_path, "rb").read()
+    for dens, px in ICON_DENSITIES:
+        icon_path = os.path.join(build, "ic-%d.png" % dens)
+        icon(icon_path, px)
+        files[icon_name(dens)] = open(icon_path, "rb").read()
     files["classes.dex"] = open(os.path.join(build, "classes.dex"), "rb").read()
 
     out = os.path.join(build, "unsigned.apk")
     with zipfile.ZipFile(out, "w") as z:
-        for name in ["AndroidManifest.xml", "classes.dex", "resources.arsc", "res/drawable/ic.png",
+        for name in ["AndroidManifest.xml", "classes.dex", "resources.arsc"] + [icon_name(d) for d, _ in ICON_DENSITIES] + [
                      "res/xml/tm_keys.xml"]:
-            stored = name in ("resources.arsc", "res/drawable/ic.png")
+            stored = name == "resources.arsc" or name.endswith(".png")
             z.writestr(zipfile.ZipInfo(name, (2026, 10, 10, 12, 0, 0)), files[name],
                        compress_type=zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED)
     for name in ("AndroidManifest.xml", "resources.arsc", "res/xml/tm_keys.xml"):

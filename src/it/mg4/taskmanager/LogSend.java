@@ -22,8 +22,8 @@ import java.util.Locale;
  * nessun token GitHub. Chiave e indirizzo del ponte non sono nel codice: build.sh genera LogConfig da
  * tools/log-token.txt e tools/log-relay.txt (o MG4_LOG_TOKEN / MG4_LOG_RELAY), fuori da git, e lo cancella subito.
  * Invio automatico al massimo ogni 10 minuti e solo se c'è qualcosa di nuovo; si spegne in Impostazioni → Sistema.
- * Se il ponte rifiuta la cartella (non accetta ancora "TASKMANAGER-"), l'invio automatico si ferma fino al giorno
- * dopo e nel log resta una riga al giorno.
+ * Se il ponte rifiuta il percorso, l'invio automatico si ferma fino al giorno dopo e nel log resta una riga al giorno
+ * con la risposta del ponte. Un invio automatico non riuscito per la rete si riprova dopo 10 minuti (1.5.1).
  */
 final class LogSend {
     private static final String REPO = "ernestomicco2026-cell/mg4-launcher-logs";
@@ -32,6 +32,8 @@ final class LogSend {
 
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static boolean scheduled, busy;
+    /** Prima parte della risposta del ponte quando rifiuta (es. "percorso non ammesso"), per il log. */
+    private static String lastReply = "";
 
     /** Esito dell'invio: testo per il log e per lo schermo. */
     interface Done {
@@ -116,8 +118,8 @@ final class LogSend {
                     } else if (code == 401) {
                         res = "chiave del ponte rifiutata (401)";
                     } else if (code == 400 || code == 403 || code == 404) {
-                        // il ponte non accetta (ancora) la cartella TASKMANAGER-: niente tentativi fino a domani
-                        res = "il ponte non accetta la cartella TASKMANAGER- (HTTP " + code + ")";
+                        // il ponte rifiuta il percorso: niente tentativi automatici fino a domani
+                        res = "il ponte rifiuta il percorso (HTTP " + code + (lastReply.isEmpty() ? "" : ": " + lastReply) + ")";
                         Diag.sp(app).edit().putLong("pause_until", System.currentTimeMillis() + 24 * 3600_000L).apply();
                     } else if (code == 413) {
                         res = "troppo grande per il ponte (413)";
@@ -132,6 +134,15 @@ final class LogSend {
                 synchronized (LogSend.class) {
                     busy = false;
                 }
+                // 1.5.1: un invio automatico non riuscito (rete non ancora pronta all'accensione, ponte occupato) si
+                // riprova da solo dopo 10 minuti; prima si aspettava il prossimo evento. maybeAuto rispetta la pausa
+                // di un giorno se il ponte ha rifiutato il percorso.
+                if (!ok && "auto".equals(why)) main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        maybeAuto(app);
+                    }
+                });
                 final boolean fok = ok;
                 final String fres = res;
                 if (done != null) main.post(new Runnable() {
@@ -164,6 +175,24 @@ final class LogSend {
             o.close();
         }
         int code = c.getResponseCode();
+        lastReply = "";
+        if (code >= 400) {
+            try {
+                java.io.InputStream in = c.getErrorStream();
+                if (in != null) {
+                    byte[] buf = new byte[160];
+                    int n = in.read(buf);
+                    in.close();
+                    if (n > 0) {
+                        String s = new String(buf, 0, n, "UTF-8");
+                        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"esito\"\\s*:\\s*\"([^\"]{1,60})\"").matcher(s);
+                        lastReply = m.find() ? m.group(1) : "";
+                    }
+                }
+            } catch (Throwable ignored) {
+                lastReply = "";
+            }
+        }
         c.disconnect();
         return code;
     }

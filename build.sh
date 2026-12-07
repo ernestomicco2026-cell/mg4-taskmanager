@@ -64,6 +64,9 @@ open(dst, "w").write(
 print("    chiave del ponte dei log: " + ("presente (da %s)" % fonte if tok else "ASSENTE"))
 print("    indirizzo del ponte dei log: " + ("presente (da %s)" % rfonte if relay else "ASSENTE"))
 if not tok or not relay:
+    if os.environ.get("REQUIRE_LOG_KEY") == "1":
+        # Release (1.5.1): la 1.5 è uscita senza chiave e nessuna auto ha mandato log. Meglio fermarsi che ripeterlo.
+        sys.exit("    ERRORE: per la Release servono i secret MG4_LOG_TOKEN e MG4_LOG_RELAY (Settings → Secrets → Actions).")
     print("    ATTENZIONE: compilo lo stesso, ma questo APK NON invierà i log.")
 PY
 

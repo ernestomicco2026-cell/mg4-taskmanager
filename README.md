@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.5.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -201,6 +201,11 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.5.1
+- **Nuova icona** nello stile delle altre app MG4: riquadro scuro, simbolo bianco e riga rossa sotto.
+- **Log:** ora partono davvero. Se l'invio non riesce (per esempio appena accesa l'auto, senza rete), l'app riprova
+  da sola dopo 10 minuti.
+
 #### 1.5
 - **8 lingue:** arrivano polacco e turco. Se la lingua dell'auto non c'è, l'app usa l'italiano.
 - **Nuove Impostazioni** a pagina intera, come nelle altre app MG4: sezioni a sinistra, voci a destra.
@@ -385,6 +390,11 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.5.1
+- **New icon** in the style of the other MG4 apps: dark tile, white symbol and a red line underneath.
+- **Logs:** they are now actually sent. If sending fails (for example right after starting the car, with no
+  network), the app tries again by itself after 10 minutes.
 
 #### 1.5
 - **8 languages:** Polish and Turkish arrive. If the car's language isn't available, the app uses Italian.
