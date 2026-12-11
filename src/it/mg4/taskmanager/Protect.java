@@ -22,6 +22,10 @@ import java.util.Set;
  * In più: chiudere a forza un'app spegne i suoi servizi di accessibilità (Android li toglie dall'elenco). Il Task
  * Manager li rimette subito dopo la chiusura (regola della 1.4: mai togliere i servizi di altre app), con la firma
  * di sistema o con ADB; in modalità base non può e lo scrive nel log.
+ *
+ * 1.5.2: protette anche le app 360 che sostituiscono la telecamera originale e le app MG4 con servizi di sfondo.
+ * Proteggere da sole le app con un servizio in primo piano che hanno spento un ricevitore SAIC non si può: Android
+ * non dice chi ha spento un componente. Quei ricevitori si scrivono solo nel log (saicReceiversOff).
  */
 final class Protect {
 
@@ -48,7 +52,16 @@ final class Protect {
             "com.saicmotor.service", "com.saicmotor.caradapter", "com.saicmotor.hmi.clusterprojection",
             "com.saicmotor.hmi.systemsettings", "com.saicmotor.hmi.vehiclesettings", "com.saicmotor.vehiclesetting",
             "com.saicmotor.settings", "com.saic.keyevent",
+            // 1.5.2: app 360 che sostituiscono la telecamera originale. MG4 Vista tiene spento il ricevitore della
+            // retromarcia dell'originale: chiusa a forza, in R non si apre più nessuna telecamera finché non la si apre
+            // a mano.
+            "com.mg4.cam360", "com.drivehub.kamera", "com.mg4mod.view360",
+            // 1.5.2: app MG4 con servizi di sfondo (clima, radio, ADB, voce, store, tasti del volante di Games)
+            "com.mg4.clima", "com.mg4.radio", "com.mg4.adb", "com.mg4.voice", "com.mg4.store", "com.mg4.games",
     };
+
+    /** App 360 che sostituiscono la telecamera originale (per la verifica nel log). */
+    static final String[] CAM360 = {"com.mg4.cam360", "com.drivehub.kamera", "com.mg4mod.view360"};
 
     private Protect() {
     }
@@ -77,7 +90,9 @@ final class Protect {
 
     /** Nome da scrivere nel log: i pacchetti di sistema e MG4 per nome, gli altri no (niente dati personali). */
     static boolean loggable(Context c, String pkg) {
-        if (pkg.startsWith("com.mg4.") || pkg.startsWith("it.mg4.") || isProtected(c, pkg)) return true;
+        // 1.5.2: tolto «|| isProtected»: le app 360 di terzi (es. com.drivehub.kamera) e una home di terzi sono
+        // protette ma non sono di sistema, quindi nel log solo contate
+        if (pkg.startsWith("com.mg4.") || pkg.startsWith("it.mg4.")) return true;
         try {
             ApplicationInfo ai = c.getPackageManager().getApplicationInfo(pkg, 0);
             return (ai.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
@@ -86,7 +101,45 @@ final class Protect {
         }
     }
 
-    /** Elenco protetto installato su quest'auto (per la verifica nel log: sono tutte app di sistema). */
+    /** App 360 installate su quest'auto (per la verifica nel log). */
+    static List<String> cam360Installed(Context c) {
+        List<String> out = new ArrayList<String>();
+        for (String p : CAM360) {
+            try {
+                c.getPackageManager().getApplicationInfo(p, 0);
+                out.add(p);
+            } catch (Throwable ignored) {
+            }
+        }
+        return out;
+    }
+
+    /**
+     * 1.5.2, solo lettura: ricevitori delle app com.saicmotor.* spenti in questo momento (es. la retromarcia della 360
+     * originale spenta da MG4 Vista). Android non dice quale app li ha spenti, quindi serve solo al log: la protezione
+     * resta l'elenco fisso BASES.
+     */
+    static List<String> saicReceiversOff(Context c) {
+        List<String> out = new ArrayList<String>();
+        try {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            for (android.content.pm.PackageInfo pi : pm.getInstalledPackages(
+                    android.content.pm.PackageManager.GET_RECEIVERS | android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS)) {
+                if (!pi.packageName.startsWith("com.saicmotor.") || pi.receivers == null) continue;
+                for (android.content.pm.ActivityInfo r : pi.receivers) {
+                    int st = pm.getComponentEnabledSetting(new ComponentName(r.packageName, r.name));
+                    if (st == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                            || st == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER) {
+                        out.add(r.packageName + "/" + r.name);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    /** Elenco protetto installato su quest'auto (per la verifica nel log: app dell'auto e app MG4 protette). */
     static List<String> installed(Context c) {
         List<String> out = new ArrayList<String>();
         try {

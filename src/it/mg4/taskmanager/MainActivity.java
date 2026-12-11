@@ -235,19 +235,23 @@ public class MainActivity extends Activity {
                 closeAll();
             }
         }), ml(p.px(16)));
-        header.addView(p.plain(L.s(S.b_settings), new View.OnClickListener() {
+        // 1.5.2: ingranaggio come nel launcher SWI68 (cerchio 64, icona 30); il nome resta nella descrizione
+        View gear = p.gear(L.s(S.b_settings), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class));
             }
-        }), ml(p.px(16)));
-        TextView close = p.closeX(L.s(S.b_close_window), new View.OnClickListener() {
+        });
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(p.px(64), p.px(64));
+        gp.leftMargin = p.px(16);
+        header.addView(gear, gp);
+        View close = p.closeX(L.s(S.b_close_window), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
             }
         });
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(p.px(72), p.px(72));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(p.px(64), p.px(64));
         cp.leftMargin = p.px(16);
         header.addView(close, cp);
         root.addView(header);
@@ -377,7 +381,8 @@ public class MainActivity extends Activity {
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(p.px(18), 0, 0, 0);
-        String tag = e.isProtected ? " · " + L.s(S.c_excluded) : (e.system && skipSystem() ? " · " + L.s(S.c_system) : "");
+        // 1.5.2: anche le app protette (dell'auto, 360, MG4 di sfondo) portano l'etichetta «esclusa»
+        String tag = e.isProtected || prot ? " · " + L.s(S.c_excluded) : (e.system && skipSystem() ? " · " + L.s(S.c_system) : "");
         texts.addView(p.line(e.label + tag, 26, p.text, Pal.MED));
         TextView s = p.text(subtitle(e), 19, p.sub, Pal.REG);
         s.setMaxLines(2);

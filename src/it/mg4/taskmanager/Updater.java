@@ -33,6 +33,11 @@ public final class Updater {
         public String notes;
         public String apkUrl;
         public long size;
+        /** 1.5.2: impronta SHA-256 attesa (minuscola, 64 cifre); vuota se la Release non la dà. */
+        public String sha256 = "";
+        /** 1.5.2: indirizzo di SHA256SUMS.txt nella Release (null se manca). */
+        public String sumsUrl;
+        public String apkName;
     }
 
     public interface Progress {
@@ -140,16 +145,22 @@ public final class Updater {
             r.code = codeFromTag(r.tag);
             r.notes = o.optString("body", "");
             JSONArray assets = o.optJSONArray("assets");
+            String apkName = null;
             if (assets != null) {
                 for (int i = 0; i < assets.length(); i++) {
                     JSONObject a = assets.getJSONObject(i);
-                    if (assetMatches(a.optString("name", ""), systemEdition)) {
+                    String name = a.optString("name", "");
+                    if ("SHA256SUMS.txt".equals(name)) r.sumsUrl = a.optString("browser_download_url", null);
+                    if (apkName == null && assetMatches(name, systemEdition)) {
+                        apkName = name;
                         r.apkUrl = a.optString("browser_download_url", null);
                         r.size = a.optLong("size", 0);
-                        break;
+                        // GitHub dà l'impronta di ogni file della Release ("digest": "sha256:…")
+                        r.sha256 = hex64(a.optString("digest", "").replaceFirst("^sha256:", ""));
                     }
                 }
             }
+            r.apkName = apkName;
             return r;
         } catch (org.json.JSONException e) {
             throw new IOException(L.s(S.up_err_bad));
@@ -158,7 +169,77 @@ public final class Updater {
         }
     }
 
+    /** "abc…" se è un'impronta SHA-256 valida (64 cifre esadecimali), altrimenti "". */
+    static String hex64(String s) {
+        if (s == null) return "";
+        s = s.trim().toLowerCase(java.util.Locale.ROOT);
+        return s.matches("[0-9a-f]{64}") ? s : "";
+    }
+
+    /** Impronta attesa: quella di GitHub, altrimenti la riga giusta di SHA256SUMS.txt ("" se nessuna delle due). */
+    static String expectedSha(Release r) {
+        if (!r.sha256.isEmpty()) return r.sha256;
+        if (r.sumsUrl == null || r.apkName == null) return "";
+        try {
+            HttpURLConnection h = open(r.sumsUrl);
+            try {
+                if (h.getResponseCode() != 200) return "";
+                for (String line : readAll(h.getInputStream()).split("\n")) {
+                    String[] f = line.trim().split("\\s+\\*?");
+                    if (f.length == 2 && f[1].equals(r.apkName)) return hex64(f[0]);
+                }
+            } finally {
+                h.disconnect();
+            }
+        } catch (IOException ignored) {
+        }
+        return "";
+    }
+
+    static String sha256(File f) throws IOException {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            InputStream in = new FileInputStream(f);
+            try {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            } finally {
+                in.close();
+            }
+            return hex(md.digest());
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IOException(e.getMessage());
+        }
+    }
+
+    private static String hex(byte[] b) {
+        StringBuilder sb = new StringBuilder(b.length * 2);
+        for (byte x : b) sb.append(String.format(java.util.Locale.US, "%02x", x));
+        return sb.toString();
+    }
+
     public static File download(Context c, Release r, Progress p) throws IOException {
+        File out = downloadRaw(c, r, p);
+        // 1.5.2: l'APK si accetta solo se l'impronta SHA-256 è quella pubblicata nella Release
+        String want = expectedSha(r);
+        String got = sha256(out);
+        if (want.isEmpty()) {
+            // Release senza impronta (es. le vecchie): come nella 1.5, basta la dimensione, e lo si scrive
+            Diag.event(c, "aggiornamento.sha256: non disponibile per " + r.tag + " · controllata solo la dimensione");
+        } else if (!want.equals(got)) {
+            out.delete();
+            Diag.event(c, "aggiornamento.sha256: ✗ " + r.tag + " scartato · atteso " + want.substring(0, 12)
+                    + "… ricevuto " + got.substring(0, 12) + "…");
+            throw new IOException(L.s(S.up_err_sha));
+        } else {
+            Diag.event(c, "aggiornamento.sha256: ✓ " + r.tag + " " + got.substring(0, 12) + "…");
+        }
+        Adb.prefs(c).edit().putString("pending_sha256", got).apply();
+        return out;
+    }
+
+    private static File downloadRaw(Context c, Release r, Progress p) throws IOException {
         File dir = c.getExternalCacheDir();
         if (dir == null) throw new IOException(L.s(S.up_err_storage));
         File out = new File(dir, "update.apk");
@@ -234,6 +315,19 @@ public final class Updater {
         long code = p.getLong("pending_code", 0);
         File f = downloadedFile(c);
         if (code <= currentCode(c) || f == null || !f.exists()) return null;
+        // 1.5.2: il file aspetta in una cartella leggibile da altre app: prima di offrirlo si ricontrolla l'impronta
+        String sha = p.getString("pending_sha256", "");
+        if (!sha.isEmpty()) {
+            try {
+                if (!sha.equals(sha256(f))) {
+                    f.delete();
+                    Diag.event(c, "aggiornamento.sha256: ✗ file in attesa cambiato dopo lo scaricamento · cancellato");
+                    return null;
+                }
+            } catch (IOException e) {
+                return null;
+            }
+        }
         Release r = new Release();
         r.tag = p.getString("pending_tag", "");
         r.code = code;

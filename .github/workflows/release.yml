@@ -102,6 +102,10 @@ jobs:
         run: |
           APKS="MG4-TaskManager.apk"
           [ -f MG4-TaskManager-system.apk ] && APKS="$APKS MG4-TaskManager-system.apk"
+          # 1.5.2: impronte SHA-256 degli APK, l'app le controlla prima di installare un aggiornamento
+          sha256sum $APKS > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          APKS="$APKS SHA256SUMS.txt"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             # Release automatica: la crea adesso, con gli APK e le note
             gh release create "$TAG" $APKS --target "$GITHUB_SHA" --title "MG4 Task Manager ${TAG#v}" \

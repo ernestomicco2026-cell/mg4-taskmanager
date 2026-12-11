@@ -3,6 +3,7 @@ package it.mg4.taskmanager;
 import android.content.Context;
 import android.util.DisplayMetrics;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -67,9 +68,32 @@ final class Verifiche {
         String home = Tasks.homePackage(c.getPackageManager());
         boolean homeOk = home == null || Protect.isProtected(c, home);
         StringBuilder names = new StringBuilder();
-        for (int i = 0; i < inst.size() && i < 40; i++) names.append(i > 0 ? "," : "").append(inst.get(i));
-        if (bad > 0 || !homeOk) return NO + " " + bad + " app dell'auto non protette" + (homeOk ? "" : ", home " + home + " non protetta");
-        return SI + " " + inst.size() + " app dell'auto protette, home " + home + " · " + names;
+        for (int i = 0; i < inst.size() && i < 40; i++) {
+            if (Protect.loggable(c, inst.get(i))) names.append(names.length() > 0 ? "," : "").append(inst.get(i));
+        }
+        if (home != null && !Protect.loggable(c, home)) home = "di terzi";   // 1.5.2: niente nomi di app non di sistema
+        // 1.5.2: app 360 presenti e protette (MG4 Vista e simili non si chiudono mai)
+        List<String> cam = Protect.cam360Installed(c);
+        int camBad = 0;
+        for (String p : cam) if (!Protect.isProtected(c, p)) camBad++;
+        List<String> camNames = new ArrayList<String>();
+        int camOthers = 0;
+        for (String p : cam) {
+            if (Protect.loggable(c, p)) camNames.add(p);
+            else camOthers++;   // app di terzi: solo contate, mai il nome
+        }
+        if (camOthers > 0) camNames.add(camOthers + " app 360 non MG4");
+        String cams = (camBad > 0 ? NO : SI) + " app 360 presenti e protette: " + (cam.isEmpty() ? "nessuna installata" : join(camNames));
+        List<String> off = Protect.saicReceiversOff(c);
+        String offs = " · ricevitori SAIC spenti: " + (off.isEmpty() ? "nessuno" : off.size() + " (" + join(off.size() > 6 ? off.subList(0, 6) : off) + (off.size() > 6 ? ", …" : "") + ")");
+        if (bad > 0 || !homeOk) return NO + " " + bad + " app dell'auto non protette" + (homeOk ? "" : ", home " + home + " non protetta") + " · " + cams + offs;
+        return (camBad > 0 ? NO : SI) + " " + inst.size() + " app dell'auto protette, home " + home + " · " + cams + offs + " · " + names;
+    }
+
+    private static String join(List<String> l) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : l) sb.append(sb.length() > 0 ? ", " : "").append(s);
+        return sb.toString();
     }
 
     /** Rete degli aggiornamenti: lavori programmati e connessione di adesso. */

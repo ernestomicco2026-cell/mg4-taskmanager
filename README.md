@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.5.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.5.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -67,7 +67,8 @@ una alla volta o tutte insieme. Si apre dall'icona nel launcher o con un **tasto
 - **Chiudi** la singola app o **Chiudi tutto**.
 - **Disinstalla** le app che hai installato tu (mai quelle di sistema), vedi sotto.
 - **App dell'auto sempre protette:** launcher, clima, radio, telefono, telecamere 360, CarPlay e Android Auto non si
-  chiudono e non si disinstallano mai, qualunque impostazione tu scelga.
+  chiudono e non si disinstallano mai, qualunque impostazione tu scelga. Lo stesso vale per le app 360 che
+  sostituiscono la telecamera (come MG4 Vista) e per le app MG4 che lavorano in sottofondo.
 - **Escludi e nascondi le app di sistema** (radio, navigatore, app dell'auto): attivo di serie.
 - **App escluse a scelta** da «Chiudi tutto» (per esempio DiPlay/CarPlay), dalle Impostazioni o tenendo premuta un'app.
 - **Tasto al volante** configurabile ("Imposta tasto…" e premi il tasto); opzione «solo pressione lunga».
@@ -201,6 +202,14 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.5.2
+- **Le app 360 non si chiudono più:** MG4 Vista e le altre app che sostituiscono la telecamera restano aperte anche
+  con «Chiudi tutto», così in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in
+  sottofondo (Clima, Radio, ADB, Voice, Store, Games).
+- **Aggiornamenti più sicuri:** prima di installare, l'app controlla che il file scaricato sia proprio quello
+  pubblicato; se non lo è, lo scarta.
+- **Ingranaggio e X** uguali a quelli del launcher MG4.
+
 #### 1.5.1
 - **Nuova icona** nello stile delle altre app MG4: riquadro scuro, simbolo bianco e riga rossa sotto.
 - **Log:** ora partono davvero. Se l'invio non riesce (per esempio appena accesa l'auto, senza rete), l'app riprova
@@ -258,7 +267,8 @@ one at a time or all at once. It opens from the launcher icon or with a **steeri
 - **Close** a single app or **Close all**.
 - **Uninstall** the apps you installed (never system apps), see below.
 - **Car apps always protected:** launcher, climate, radio, phone, 360 cameras, CarPlay and Android Auto are never
-  closed or uninstalled, whatever settings you choose.
+  closed or uninstalled, whatever settings you choose. The same goes for 360 apps that replace the camera (like
+  MG4 Vista) and for MG4 apps that work in the background.
 - **Exclude and hide system apps** (radio, navigation, car apps): on by default.
 - **Apps excluded by choice** from "Close all" (e.g. DiPlay/CarPlay), from Settings or by long-pressing an app.
 - Configurable **steering-wheel button** ("Set button…" then press the button); "long-press only" option.
@@ -390,6 +400,14 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 1.5.2
+- **360 apps are never closed:** MG4 Vista and the other apps that replace the camera stay open even with
+  "Close all", so the camera always opens in reverse. MG4 apps that work in the background (Clima, Radio, ADB, Voice,
+  Store, Games) are protected too.
+- **Safer updates:** before installing, the app checks that the downloaded file is exactly the published one;
+  if it isn't, it is discarded.
+- **Gear and X** like the ones in the MG4 launcher.
 
 #### 1.5.1
 - **New icon** in the style of the other MG4 apps: dark tile, white symbol and a red line underneath.

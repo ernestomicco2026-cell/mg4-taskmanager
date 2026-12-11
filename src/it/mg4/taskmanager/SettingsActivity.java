@@ -147,13 +147,13 @@ public class SettingsActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         secTitle = p.line("", 38, p.text, Pal.REG);
         head.addView(secTitle, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView close = p.closeX(L.s(S.b_close_window), new View.OnClickListener() {
+        View close = p.closeX(L.s(S.b_close_window), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
             }
         });
-        head.addView(close, new LinearLayout.LayoutParams(p.px(72), p.px(72)));
+        head.addView(close, new LinearLayout.LayoutParams(p.px(64), p.px(64)));
         right.addView(head);
         scroll = new ScrollView(this);
         content = new LinearLayout(this);

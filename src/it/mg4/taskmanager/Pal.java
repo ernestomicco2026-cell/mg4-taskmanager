@@ -185,14 +185,82 @@ final class Pal {
     }
 
     /** Bottone tondo con la X, per chiudere (72×72, in alto a destra come nelle altre app MG4). */
-    TextView closeX(String descr, View.OnClickListener l) {
-        TextView t = text("✕", 34, text, REG);
-        t.setGravity(Gravity.CENTER);
-        t.setBackground(round(chip, 36));
-        t.setContentDescription(descr);
-        t.setOnClickListener(l);
-        return t;
+    /** X del launcher SWI68 (ic_close): cerchio 64 con sfondo chip, icona 30 color testo. */
+    View closeX(String descr, View.OnClickListener l) {
+        return new Glyph(Glyph.CLOSE, descr, l);
     }
+
+    /** Ingranaggio del launcher SWI68 (ic_gear): cerchio 64 con sfondo chip, icona 30 color testo. */
+    View gear(String descr, View.OnClickListener l) {
+        return new Glyph(Glyph.GEAR, descr, l);
+    }
+
+    /**
+     * 1.5.2: X e ingranaggio disegnati con gli stessi tracciati dei vettori ic_close e ic_gear del launcher SWI68
+     * (riquadro 24, tratto 1.8, estremità e giunti arrotondati), dentro il cerchio da 64 con l'icona da 30, come
+     * Ui.iconButton(…, 64, 30, 32, …) del launcher. Niente risorse nuove: si disegna sul Canvas.
+     */
+    final class Glyph extends View {
+        static final int CLOSE = 0, GEAR = 1;
+        private final int kind;
+        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+        private final GradientDrawable bg = round(chip, 32);
+
+        Glyph(int kind, String descr, View.OnClickListener l) {
+            super(c);
+            this.kind = kind;
+            setContentDescription(descr);
+            setOnClickListener(l);
+            setClickable(true);
+            setBackground(bg);
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            stroke.setStrokeJoin(Paint.Join.ROUND);
+            stroke.setColor(text);
+            setMinimumWidth(px(64));
+            setMinimumHeight(px(64));
+        }
+
+        @Override
+        public void setPressed(boolean pressed) {
+            super.setPressed(pressed);
+            setAlpha(pressed ? 0.7f : 1f);
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float icon = Math.min(getWidth(), getHeight()) * 30f / 64f;   // icona 30 nel cerchio 64
+            float u = icon / 24f;                                          // unità del riquadro 24 del vettore
+            float ox = (getWidth() - icon) / 2f, oy = (getHeight() - icon) / 2f;
+            stroke.setStrokeWidth(1.8f * u);
+            path.reset();
+            if (kind == CLOSE) {
+                path.moveTo(ox + 6 * u, oy + 6 * u);
+                path.lineTo(ox + 18 * u, oy + 18 * u);
+                path.moveTo(ox + 18 * u, oy + 6 * u);
+                path.lineTo(ox + 6 * u, oy + 18 * u);
+                cv.drawPath(path, stroke);
+            } else {
+                for (int i = 0; i < GEAR_PTS.length; i += 2) {
+                    float x = ox + GEAR_PTS[i] * u, y = oy + GEAR_PTS[i + 1] * u;
+                    if (i == 0) path.moveTo(x, y);
+                    else path.lineTo(x, y);
+                }
+                path.close();
+                cv.drawPath(path, stroke);
+                cv.drawCircle(ox + 12 * u, oy + 12 * u, 3.4f * u, stroke);
+            }
+        }
+    }
+
+    /** Contorno dell'ingranaggio, punti del pathData di ic_gear.xml del launcher SWI68. */
+    private static final float[] GEAR_PTS = {
+            10.14f, 4.53f, 10.31f, 1.84f, 13.69f, 1.84f, 13.86f, 4.53f, 15.97f, 5.40f, 17.99f, 3.62f, 20.38f, 6.01f,
+            18.60f, 8.03f, 19.47f, 10.14f, 22.16f, 10.31f, 22.16f, 13.69f, 19.47f, 13.86f, 18.60f, 15.97f, 20.38f, 17.99f,
+            17.99f, 20.38f, 15.97f, 18.60f, 13.86f, 19.47f, 13.69f, 22.16f, 10.31f, 22.16f, 10.14f, 19.47f, 8.03f, 18.60f,
+            6.01f, 20.38f, 3.62f, 17.99f, 5.40f, 15.97f, 4.53f, 13.86f, 1.84f, 13.69f, 1.84f, 10.31f, 4.53f, 10.14f,
+            5.40f, 8.03f, 3.62f, 6.01f, 6.01f, 3.62f, 8.03f, 5.40f};
 
     LinearLayout.LayoutParams lp(int w, int h) {
         return new LinearLayout.LayoutParams(w, h);
