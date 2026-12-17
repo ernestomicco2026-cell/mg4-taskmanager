@@ -84,3 +84,6 @@ KEYSTORE=tm.keystore KEYSTORE_PASS=<password> sh build.sh
 ## README
 - Il README resta corto: in "Versioni" e "Changelog" c'è solo l'ultima versione. A ogni nuova versione la sezione precedente
   si sposta in cima a `CHANGELOG.md` (italiano e inglese), poi si scrive quella nuova.
+
+## Licenza
+- Il codice è con licenza GNU GPL-3.0 (file `LICENSE`, paragrafo nel README): non toglierli. Il codice sorgente resta pubblico.
