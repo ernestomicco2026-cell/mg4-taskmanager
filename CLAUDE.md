@@ -80,3 +80,7 @@ KEYSTORE=tm.keystore KEYSTORE_PASS=<password> sh build.sh
   «Controllo danni: area | controllato come | esito».
 - Aggiornare la cartella Occorrente (`/Volumes/Main-Storage/ProgettiMG4/Task Manager/Occorrente`) e ricordare a
   Ernesto di aggiornare MG4 Store.
+
+## README
+- Il README resta corto: in "Versioni" e "Changelog" c'è solo l'ultima versione. A ogni nuova versione la sezione precedente
+  si sposta in cima a `CHANGELOG.md` (italiano e inglese), poi si scrive quella nuova.
