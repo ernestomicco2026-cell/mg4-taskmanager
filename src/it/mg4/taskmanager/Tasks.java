@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package it.mg4.taskmanager;
 
 import android.app.ActivityManager;
@@ -36,6 +38,8 @@ public final class Tasks {
         public String pkg;
         public CharSequence label;
         public Drawable icon;
+        /** 1.5.3: icona chiara dal meta-data mg4.icona_giorno (null se l'app non ce l'ha). */
+        public Drawable iconDay;
         public long rssKb = -1; // -1 = sconosciuta (modalità base)
         public int processes;
         public boolean launchable;
@@ -80,7 +84,7 @@ public final class Tasks {
     /** Dati di un pacchetto che non cambiano tra un aggiornamento e l'altro della lista. */
     static final class Meta {
         CharSequence label;
-        Drawable icon;
+        Drawable icon, iconDay;
         boolean system;
         int uid;
     }
@@ -98,7 +102,7 @@ public final class Tasks {
         }
         ApplicationInfo ai;
         try {
-            ai = pm.getApplicationInfo(pkg, 0);
+            ai = pm.getApplicationInfo(pkg, PackageManager.GET_META_DATA);
         } catch (PackageManager.NameNotFoundException e) {
             synchronized (META) {
                 NOT_APPS.add(pkg);
@@ -111,12 +115,36 @@ public final class Tasks {
             m.icon = ai.loadIcon(pm);
         } catch (Exception ignored) {
         }
+        m.iconDay = dayIcon(pm, ai);
         m.system = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
         m.uid = ai.uid;
         synchronized (META) {
             META.put(pkg, m);
         }
         return m;
+    }
+
+    /** Nome del meta-data con l'icona chiara delle app MG4 (regola comune del 14/12 e del 19/12). */
+    static final String DAY_ICON_META = "mg4.icona_giorno";
+
+    /** App MG4 di Ernesto: com.mg4.* e it.mg4.* (per contare quelle ancora senza icona chiara). */
+    static boolean isMg4(String pkg) {
+        return pkg != null && (pkg.startsWith("com.mg4.") || pkg.startsWith("it.mg4."));
+    }
+
+    /**
+     * 1.5.3: icona chiara di un'app che la dichiara con il meta-data mg4.icona_giorno; null se non c'è (versione
+     * vecchia o app di altri autori, che restano con l'icona originale) o se non si legge: nessun errore.
+     */
+    static Drawable dayIcon(PackageManager pm, ApplicationInfo ai) {
+        try {
+            if (ai.metaData == null) return null;
+            int res = ai.metaData.getInt(DAY_ICON_META, 0);
+            if (res == 0) return null;
+            return pm.getResourcesForApplication(ai).getDrawable(res, null);
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     private static final long PKG_TTL_MS = 60 * 1000;
@@ -210,6 +238,7 @@ public final class Tasks {
         en.pkg = pkg;
         en.label = m.label;
         en.icon = m.icon;
+        en.iconDay = m.iconDay;
         en.launchable = launchable;
         en.system = m.system;
         en.isProtected = prot.contains(pkg);

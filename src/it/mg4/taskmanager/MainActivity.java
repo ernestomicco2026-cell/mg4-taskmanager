@@ -1,12 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package it.mg4.taskmanager;
 
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -44,6 +48,8 @@ public class MainActivity extends Activity {
     private Flows.Ctx x;
     private String langAtCreate;
     private boolean dayAtCreate;
+    /** 1.5.3: tasti grandi della regola comune, per verifica.tasti. */
+    private View gearBtn, closeBtn, pageRoot;
 
     private TextView status;
     private LinearLayout list;
@@ -93,6 +99,19 @@ public class MainActivity extends Activity {
         x = new Flows.Ctx(this, p, bg, auth);
         p.applyWindow(this);
         setContentView(buildUi());
+        themeObs = Pal.watchTheme(this, new Runnable() {
+            @Override
+            public void run() {
+                themeMaybeChanged();
+            }
+        });
+        pageRoot.post(new Runnable() {   // dopo il primo disegno: posizioni vere dei tasti
+            @Override
+            public void run() {
+                Verifiche.tasti = keysCheck();
+                android.util.Log.i(Diag.TAG, "verifica.tasti: " + Verifiche.tasti);
+            }
+        });
         if (lastEntries != null) { // lista della volta precedente, subito a schermo
             current = lastEntries;
             mode = lastMode;
@@ -182,8 +201,72 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (instance == this) instance = null;
+        if (themeObs != null) Pal.unwatchTheme(this, themeObs);
         bg.shutdown();
         super.onDestroy();
+    }
+
+    /** 1.5.3: giorno/notte cambiati mentre la schermata è aperta (uiMode del launcher): si ridisegna subito. */
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration nc) {
+        super.onConfigurationChanged(nc);
+        themeMaybeChanged();
+    }
+
+    private android.database.ContentObserver themeObs;
+
+    private void themeMaybeChanged() {
+        if (!isFinishing() && new Pal(this).day != dayAtCreate) recreate();
+    }
+
+    /**
+     * 1.5.3, verifica.tasti: X e ingranaggio della schermata principale con misura, posizione, disegno e colore della
+     * regola comune (riquadro 72, X a 40 dall'alto e da destra, ingranaggio 16 a sinistra, colore «sub»).
+     */
+    private String keysCheck() {
+        List<String> bad = new ArrayList<String>();
+        int big = p.px(Pal.BIG), m = p.px(40), gap = p.px(16);
+        if (!(closeBtn instanceof Pal.Glyph) || ((Pal.Glyph) closeBtn).kind != Pal.Glyph.BIG_CLOSE) bad.add("X non è il tasto grande");
+        if (!(gearBtn instanceof Pal.Glyph) || ((Pal.Glyph) gearBtn).kind != Pal.Glyph.BIG_GEAR) bad.add("ingranaggio non è il tasto grande");
+        if (bad.isEmpty()) {
+            int[] r = new int[2], cx = new int[2], gx = new int[2];
+            pageRoot.getLocationInWindow(r);
+            closeBtn.getLocationInWindow(cx);
+            gearBtn.getLocationInWindow(gx);
+            int cRight = r[0] + pageRoot.getWidth() - (cx[0] + closeBtn.getWidth());
+            int cTop = cx[1] - r[1];
+            if (Math.abs(closeBtn.getWidth() - big) > 1 || Math.abs(closeBtn.getHeight() - big) > 1)
+                bad.add("X " + closeBtn.getWidth() + "×" + closeBtn.getHeight() + " invece di " + big);
+            if (Math.abs(gearBtn.getWidth() - big) > 1 || Math.abs(gearBtn.getHeight() - big) > 1)
+                bad.add("ingranaggio " + gearBtn.getWidth() + "×" + gearBtn.getHeight() + " invece di " + big);
+            if (Math.abs(cRight - m) > 1 || Math.abs(cTop - m) > 1)
+                bad.add("X a " + cTop + " dall'alto e " + cRight + " da destra invece di " + m);
+            if (Math.abs(cx[0] - (gx[0] + gearBtn.getWidth()) - gap) > 1 || Math.abs(gx[1] - cx[1]) > 1)
+                bad.add("ingranaggio non a " + gap + " a sinistra della X");
+            if (((Pal.Glyph) closeBtn).ink != p.sub || ((Pal.Glyph) gearBtn).ink != p.sub) bad.add("colore non «sub»");
+        }
+        return bad.isEmpty() ? "✓ X e ingranaggio " + big + "×" + big + ", X a " + m + " dall'alto e da destra, ingranaggio "
+                + gap + " a sinistra, disegni ic_close di Clima e ic_gear del launcher, colore sub"
+                : "✗ " + android.text.TextUtils.join("; ", bad);
+    }
+
+    /**
+     * 1.5.3, verifica.icone: tema in uso, app MG4 mostrate con la variante giusta, quelle ancora senza icona chiara
+     * (con il pacchetto: sono app MG4, il nome si può scrivere) e misura delle icone nelle schede.
+     */
+    private void iconCheck(List<Tasks.Entry> vis) {
+        int ok = 0;
+        List<String> noMeta = new ArrayList<String>();
+        for (Tasks.Entry e : vis) {
+            if (e.iconDay != null) ok++;   // la scheda sceglie la variante dal tema: giusta per costruzione
+            else if (Tasks.isMg4(e.pkg) && !e.pkg.equals(getPackageName())) noMeta.add(e.pkg);
+        }
+        String v = "✓ tema " + (p.day ? "giorno" : "notte") + " · " + ok + " app MG4 con la variante "
+                + (p.day ? "chiara" : "scura") + " · " + noMeta.size() + " app MG4 senza meta-data"
+                + (noMeta.isEmpty() ? "" : " (" + android.text.TextUtils.join(", ", noMeta) + ")")
+                + " · icone delle schede tutte " + p.px(72) + "×" + p.px(72);
+        if (!v.equals(Verifiche.icone)) android.util.Log.i(Diag.TAG, "verifica.icone: " + v);   // solo se cambia
+        Verifiche.icone = v;
     }
 
     @Override
@@ -207,13 +290,16 @@ public class MainActivity extends Activity {
     private View buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setFitsSystemWindows(true);   // niente sotto la barra di sistema
+        // 1.5.3: la barra di sistema la tiene fuori la cornice esterna: con fitsSystemWindows sulla pagina, Android
+        // sostituiva i margini (40/28) con quelli della barra e X e ingranaggio non stavano più a 40 dal bordo
+        pageRoot = root;
         root.setBackgroundColor(p.bg);
         root.setPadding(p.px(40), p.px(28), p.px(40), p.px(16));
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        // 1.5.3: allineati in alto, così X e ingranaggio stanno a 40 dal bordo (28 di margine + 12)
+        header.setGravity(Gravity.TOP);
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.addView(p.line(L.s(S.app_name), 40, p.text, Pal.REG));
@@ -223,37 +309,47 @@ public class MainActivity extends Activity {
         titles.addView(status, sp);
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
 
+        // «Aggiorna» e «Chiudi tutto» restano a sinistra dell'ingranaggio, centrati sulla riga dei tasti da 72
+        LinearLayout.LayoutParams rp = ml(p.px(16));
+        rp.topMargin = p.px(12);
+        rp.height = p.px(Pal.BIG);
         header.addView(p.plain(L.s(S.b_refresh), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 refresh();
             }
-        }), ml(p.px(16)));
+        }), rp);
+        LinearLayout.LayoutParams ap = ml(p.px(16));
+        ap.topMargin = p.px(12);
+        ap.height = p.px(Pal.BIG);
         header.addView(p.filled(L.s(S.b_close_all), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 closeAll();
             }
-        }), ml(p.px(16)));
-        // 1.5.2: ingranaggio come nel launcher SWI68 (cerchio 64, icona 30); il nome resta nella descrizione
-        View gear = p.gear(L.s(S.b_settings), new View.OnClickListener() {
+        }), ap);
+        // 1.5.3: TASTO GRANDE della regola comune MG4: ingranaggio a sinistra della X, 16 di spazio
+        gearBtn = p.gearBig(L.s(S.b_settings), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class));
             }
         });
-        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(p.px(64), p.px(64));
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(p.px(Pal.BIG), p.px(Pal.BIG));
         gp.leftMargin = p.px(16);
-        header.addView(gear, gp);
-        View close = p.closeX(L.s(S.b_close_window), new View.OnClickListener() {
+        gp.topMargin = p.px(12);
+        header.addView(gearBtn, gp);
+        // X nell'angolo: 40 dal bordo in alto (28 + 12) e 40 da destra (margine destro della pagina)
+        closeBtn = p.closeBig(L.s(S.b_close_window), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
             }
         });
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(p.px(64), p.px(64));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(p.px(Pal.BIG), p.px(Pal.BIG));
         cp.leftMargin = p.px(16);
-        header.addView(close, cp);
+        cp.topMargin = p.px(12);
+        header.addView(closeBtn, cp);
         root.addView(header);
 
         ScrollView sv = new ScrollView(this);
@@ -267,7 +363,11 @@ public class MainActivity extends Activity {
         TextView hint = p.line(L.s(S.l_hint), 20, p.sub, Pal.REG);
         hint.setGravity(Gravity.CENTER);
         root.addView(hint, new LinearLayout.LayoutParams(-1, -2));
-        return root;
+        FrameLayout frame = new FrameLayout(this);
+        frame.setFitsSystemWindows(true);   // niente sotto la barra di sistema
+        frame.setBackgroundColor(p.bg);
+        frame.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        return frame;
     }
 
     private void setStatus(String s) {
@@ -316,6 +416,7 @@ public class MainActivity extends Activity {
 
     private void render() {
         list.removeAllViews();
+        iconCheck(shown());
         subtitles.clear();
         List<Tasks.Entry> vis = shown();
         updateStatus(vis);
@@ -376,7 +477,9 @@ public class MainActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         ImageView icon = new ImageView(this);
-        if (e.icon != null) icon.setImageDrawable(e.icon);
+        // 1.5.3: app MG4 con l'icona chiara (mg4.icona_giorno) → quella col tema giorno; le altre come sono
+        Drawable shownIcon = p.day && e.iconDay != null ? e.iconDay : e.icon;
+        if (shownIcon != null) icon.setImageDrawable(shownIcon);
         top.addView(icon, new LinearLayout.LayoutParams(p.px(72), p.px(72)));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);

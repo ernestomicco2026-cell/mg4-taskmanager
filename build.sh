@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Compila le due edizioni di MG4-TaskManager senza Android Studio/Gradle.
 #
 # Serve: JDK, Python 3 con Pillow, android.jar (API 28) e un dexer:

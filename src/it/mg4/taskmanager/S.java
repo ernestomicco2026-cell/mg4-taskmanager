@@ -195,7 +195,15 @@ public final class S {
     public static final int t_log_failed = 0x7F0300BB;
     public static final int t_log_off = 0x7F0300BC;
     public static final int t_log_sending = 0x7F0300BD;
-    public static final int s_uninstall_self = 0x7F0300BE;
-    public static final int s_uninstall_self_sub = 0x7F0300BF;
-    public static final int q_uninstall_self = 0x7F0300C0;
+    public static final int s_license = 0x7F0300BE;
+    public static final int lic_copyright = 0x7F0300BF;
+    public static final int lic_free = 0x7F0300C0;
+    public static final int lic_warranty = 0x7F0300C1;
+    public static final int lic_source = 0x7F0300C2;
+    public static final int lic_third = 0x7F0300C3;
+    public static final int b_license_read = 0x7F0300C4;
+    public static final int t_license_missing = 0x7F0300C5;
+    public static final int s_uninstall_self = 0x7F0300C6;
+    public static final int s_uninstall_self_sub = 0x7F0300C7;
+    public static final int q_uninstall_self = 0x7F0300C8;
 }

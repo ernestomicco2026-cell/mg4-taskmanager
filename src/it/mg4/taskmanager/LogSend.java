@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package it.mg4.taskmanager;
 
 import android.content.Context;
@@ -53,6 +55,11 @@ final class LogSend {
 
     static String lastResult(Context c) {
         return Diag.sp(c).getString("last_send", "mai");
+    }
+
+    /** 1.5.3: data e ora dell'ultimo invio riuscito ("mai" se nessuno). */
+    static String lastOk(Context c) {
+        return Diag.sp(c).getString("last_ok", "mai");
     }
 
     /** Invio automatico: solo se acceso, configurato, c'è del nuovo, sono passati 10 minuti e il ponte non è in pausa. */
@@ -129,6 +136,7 @@ final class LogSend {
                 }
                 String stamp = new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date());
                 Diag.sp(app).edit().putString("last_send", stamp + " " + res).apply();
+                if (ok) Diag.sp(app).edit().putString("last_ok", stamp).apply();   // 1.5.3: per verifica.log
                 if (ok) Diag.eventQuiet(app, "log.invio: riuscito (" + why + ")");
                 else Diag.daily(app, "log_" + res.hashCode(), "log.invio: " + res + " (" + why + ")");
                 synchronized (LogSend.class) {

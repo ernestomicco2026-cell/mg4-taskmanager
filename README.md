@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.5.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest/download/MG4-TaskManager-system.apk"><img alt="Scarica / Download 1.5.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -161,6 +161,13 @@ In **Impostazioni → Sistema** si può disattivare il controllo, scegliere se i
 > **Hai la 1.2 normale?** Installa la 1.2.1 a mano una volta, con la chiavetta. Dalla 1.2.1 in poi gli aggiornamenti
 > sono automatici.
 
+### Rilasci
+
+Ogni versione esce come le altre app MG4: i due APK sono nella cartella [`releases/`](releases) del repository e
+nella pagina [Release](https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest), con i nomi
+`MG4-TaskManager-system.apk` e `MG4-TaskManager.apk`. MG4 Store e l'aggiornamento automatico dell'app li prendono da
+lì; il file `releases/latest.json` dice quale è l'ultima versione, quanto pesa e la sua impronta sha256.
+
 ### MG4 Store
 
 Ora c'è **MG4 Store** per scaricare e aggiornare tutte le nostre app MG4: il launcher, MG4 Clima, MG4 Task Manager,
@@ -192,13 +199,18 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
-#### 1.5.2
+#### 1.5.3
+La 1.5.1 e la 1.5.2 non sono mai uscite: **la 1.5.3 le contiene tutte e due**. Rispetto alla 1.5:
 - **Le app 360 non si chiudono più:** MG4 Vista e le altre app che sostituiscono la telecamera restano aperte anche
   con «Chiudi tutto», così in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in
-  sottofondo (Clima, Radio, ADB, Voice, Store, Games).
+  sottofondo (Clima, Radio, ADB, Voice, Store, Games). *(1.5.2)*
 - **Aggiornamenti più sicuri:** prima di installare, l'app controlla che il file scaricato sia proprio quello
-  pubblicato; se non lo è, lo scarta.
-- **Ingranaggio e X** uguali a quelli del launcher MG4.
+  pubblicato; se non lo è, lo scarta. *(1.5.2)*
+- **Log:** ora partono davvero; se l'invio non riesce, l'app riprova da sola dopo 10 minuti. *(1.5.1)*
+- **Nuova icona** nello stile delle altre app MG4, chiara col tema giorno e scura col tema notte.
+- **X e ingranaggio** uguali in tutte le app MG4: tasti grandi in alto a destra, X tonda nelle impostazioni.
+- **Icone delle app MG4** nella lista chiare o scure secondo il tema, e si aggiornano subito quando il tema cambia.
+- **Licenza:** nuova voce in Impostazioni → Sistema, con il testo completo leggibile anche senza internet.
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -310,6 +322,13 @@ In **Settings → System** you can turn checking off, choose whether to install 
 
 > **Have the normal 1.2?** Install 1.2.1 by hand once, with the USB stick. From 1.2.1 on, updates are automatic.
 
+### Releases
+
+Every version is published like the other MG4 apps: the two APKs are in the repository's [`releases/`](releases)
+folder and on the [Release](https://github.com/ernestomicco2026-cell/mg4-taskmanager/releases/latest) page, named
+`MG4-TaskManager-system.apk` and `MG4-TaskManager.apk`. MG4 Store and the app's automatic update take them from there;
+`releases/latest.json` tells which is the latest version, its size and its sha256 fingerprint.
+
 ### MG4 Store
 
 There is now **MG4 Store** to download and update all our MG4 apps: the launcher, MG4 Clima, MG4 Task Manager,
@@ -341,13 +360,18 @@ Even just **€2** is a great help to keep developing and testing new versions i
 
 ### Changelog
 
-#### 1.5.2
+#### 1.5.3
+1.5.1 and 1.5.2 were never released: **1.5.3 contains both of them**. Compared with 1.5:
 - **360 apps are never closed:** MG4 Vista and the other apps that replace the camera stay open even with
   "Close all", so the camera always opens in reverse. MG4 apps that work in the background (Clima, Radio, ADB, Voice,
-  Store, Games) are protected too.
+  Store, Games) are protected too. *(1.5.2)*
 - **Safer updates:** before installing, the app checks that the downloaded file is exactly the published one;
-  if it isn't, it is discarded.
-- **Gear and X** like the ones in the MG4 launcher.
+  if it isn't, it is discarded. *(1.5.2)*
+- **Logs:** they are now actually sent; if sending fails, the app tries again by itself after 10 minutes. *(1.5.1)*
+- **New icon** in the style of the other MG4 apps, light with the day theme and dark with the night theme.
+- **X and gear** the same in every MG4 app: large buttons at the top right, round X in Settings.
+- **MG4 app icons** in the list are light or dark according to the theme and update as soon as the theme changes.
+- **License:** new item in Settings → System, with the full text readable even offline.
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -355,6 +379,6 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Licenza / License
 
-**IT:** MG4 Task Manager è software libero: il codice di questo repository è pubblicato con licenza [GNU GPL-3.0](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 Ernesto Micco e gli autori dei contributi. Marchi, loghi, file e materiali di terzi (compresi quelli di MG e SAIC) restano dei rispettivi proprietari.
+**IT:** MG4 Task Manager è software libero: il codice di questo repository è pubblicato con licenza [GNU GPL-3.0 o successive (GPL-3.0-or-later)](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi. Marchi, loghi, file e materiali di terzi (compresi quelli di MG e SAIC) restano dei rispettivi proprietari.
 
-**EN:** MG4 Task Manager is free software: the code in this repository is released under the [GNU GPL-3.0](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. Copyright © 2026 Ernesto Micco and the authors of the contributions. Third-party trademarks, logos, files and materials (including those of MG and SAIC) belong to their owners.
+**EN:** MG4 Task Manager is free software: the code in this repository is released under the [GNU GPL-3.0 or later (GPL-3.0-or-later)](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. Copyright © 2026 ernestomicco2026-cell and the authors of the contributions. Third-party trademarks, logos, files and materials (including those of MG and SAIC) belong to their owners.

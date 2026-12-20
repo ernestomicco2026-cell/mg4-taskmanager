@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
+// Screenshot Robolectric (1.5.3) della schermata principale e delle impostazioni, giorno e notte, a 1920×720.
+// Usa le classi e le risorse dell'APK vero (risorse compilate da build_apk.py), senza Android Gradle Plugin.
+// Uso: prove/screenshot/esegui.sh (dopo ./build.sh). Le immagini escono in prove/screenshot/out/.
+plugins { id 'java' }
+
+// copia di Maven Central di Google: repo1 risponde spesso 429 (troppe richieste)
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2'
+repositories { maven { url MIRROR }; mavenCentral(); google() }
+
+def repo = file('../..')
+def androidJar = System.getenv('ANDROID_JAR') ?: "${System.getProperty('user.home')}/android.jar"
+
+sourceSets {
+    main { java { srcDirs = ["$repo/src", "$buildDir/gen"] } }
+}
+
+// Robolectric vuole androidx.test (monitor, core), pubblicati come AAR: qui se ne estrae classes.jar
+configurations { aar }
+dependencies {
+    aar 'androidx.test:monitor:1.7.2@aar'
+    aar 'androidx.test:core:1.6.1@aar'
+}
+def aarJars = file("$buildDir/aar")
+tasks.register('estraiAar') {
+    doLast {
+        aarJars.mkdirs()
+        configurations.aar.resolve().each { f ->
+            copy { from(zipTree(f)) { include 'classes.jar' }; into aarJars; rename { f.name.replace('.aar', '.jar') } }
+        }
+    }
+}
+
+dependencies {
+    testImplementation files({ fileTree(dir: aarJars, include: '*.jar').files }).builtBy('estraiAar')
+    compileOnly files(androidJar)
+    testCompileOnly files(androidJar)
+    testRuntimeOnly files(androidJar)   // come fa l'Android Gradle Plugin: Robolectric poi usa android-all
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+
+java { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs << '-Xlint:-options' }
+
+// LogConfig vuoto (nessuna chiave dei log nelle prove) e configurazione delle risorse per Robolectric
+tasks.register('preparaProva') {
+    doLast {
+        def gen = file("$buildDir/gen/it/mg4/taskmanager"); gen.mkdirs()
+        new File(gen, 'LogConfig.java').text = 'package it.mg4.taskmanager;\nfinal class LogConfig {\n static String token() { return ""; }\n static String relay() { return ""; }\n}\n'
+        def cfg = file("$buildDir/testcfg/com/android/tools"); cfg.mkdirs()
+        new File(cfg, 'test_config.properties').text =
+            "android_merged_manifest=${file('AndroidManifest.xml').absolutePath}\n" +
+            "android_resource_apk=${new File(repo, 'MG4-TaskManager.apk').absolutePath}\n" +
+            "android_merged_assets=${file("$buildDir/assets").absolutePath}\n" +
+            "android_custom_package=it.mg4.taskmanager\n"
+        def assets = file("$buildDir/assets"); assets.mkdirs()
+        new File(assets, 'LICENSE').bytes = new File(repo, 'LICENSE').bytes
+    }
+}
+compileJava.dependsOn 'preparaProva'
+compileTestJava.dependsOn 'estraiAar'
+sourceSets.test.resources.srcDir "$buildDir/testcfg"
+processTestResources.dependsOn 'preparaProva'
+
+test {
+    systemProperty 'out.dir', file('out').absolutePath
+    systemProperty 'robolectric.graphicsMode', 'NATIVE'
+    systemProperty 'robolectric.dependency.repo.url', MIRROR
+    testLogging { events 'passed', 'failed'; showStandardStreams = true; exceptionFormat 'full' }
+    maxHeapSize = '2g'
+}

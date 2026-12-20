@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Prova del ponte dei log (1.5.2) SENZA sporcare la cartella vera del Task Manager.
 
 Uso: python3 tools/prova-ponte.py [percorso-di-prova]

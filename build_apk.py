@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Impacchetta l'APK senza Android SDK/aapt: genera manifest e risorse in formato binario Android,
 li unisce a classes.dex e all'icona. La firma si fa poi con jarsigner (schema v1, ok per Android 9)."""
 import json
@@ -26,6 +28,7 @@ ATTR = {
 T_REF, T_STRING, T_INT_DEC, T_INT_HEX, T_BOOL = 0x01, 0x03, 0x10, 0x11, 0x12
 
 ID_DRAWABLE_IC = 0x7F010000
+ID_DRAWABLE_IC_DAY = 0x7F010001   # 1.5.3: icona chiara (meta-data mg4.icona_giorno)
 ID_XML_KEYS = 0x7F020000
 THEME_DEVICE_DEFAULT_NO_ACTION_BAR = 0x01030129
 
@@ -254,16 +257,18 @@ def sid(key):
 # sotto (x 20-76, y 86-90). Colori della palette MG4: fondo 15171B, simbolo F2F3F5, riga E5484D (rosso «chiudi» del
 # launcher). Simbolo: l'elenco delle app aperte con la X di chiusura.
 ICON_BG, ICON_FG, ICON_LINE = (0x15, 0x17, 0x1B, 255), (0xF2, 0xF3, 0xF5, 255), (0xE5, 0x48, 0x4D, 255)
+# 1.5.3: icona chiara sul modello dello Store 0.4.5 (regola del 14/12): riquadro E3E8F0, simbolo 111318, riga uguale
+ICON_BG_DAY, ICON_FG_DAY = (0xE3, 0xE8, 0xF0, 255), (0x11, 0x13, 0x18, 255)
 # densità Android -> lato in pixel (96 dp)
 ICON_DENSITIES = [(160, 96), (240, 144), (320, 192), (480, 288), (640, 384)]
 DENSITY_NAMES = {160: "mdpi", 240: "hdpi", 320: "xhdpi", 480: "xxhdpi", 640: "xxxhdpi"}
 
 
-def icon_name(dens):
-    return "res/mipmap-%s-v4/ic.png" % DENSITY_NAMES[dens]
+def icon_name(dens, day=False):
+    return "res/mipmap-%s-v4/%s.png" % (DENSITY_NAMES[dens], "ic_giorno" if day else "ic")
 
 
-def icon(path, px):
+def icon(path, px, day=False):
     s = 8  # supersampling
     S = px * s
     u = S / 96.0
@@ -273,18 +278,19 @@ def icon(path, px):
     def box(b, r, f):
         d.rounded_rectangle([b[0] * u, b[1] * u, b[2] * u, b[3] * u], radius=r * u, fill=f)
 
-    box((0, 0, 96, 96), 20, ICON_BG)
+    bg, fg = (ICON_BG_DAY, ICON_FG_DAY) if day else (ICON_BG, ICON_FG)
+    box((0, 0, 96, 96), 20, bg)
     for y in (14, 33):                       # due righe dell'elenco: icona dell'app e nome
-        box((16, y, 30, y + 14), 4, ICON_FG)
-        box((36, y + 3, 80, y + 11), 4, ICON_FG)
-    box((16, 52, 30, 66), 4, ICON_FG)        # terza riga, più corta: lascia posto alla X
-    box((36, 55, 52, 63), 4, ICON_FG)
+        box((16, y, 30, y + 14), 4, fg)
+        box((36, y + 3, 80, y + 11), 4, fg)
+    box((16, 52, 30, 66), 4, fg)             # terza riga, più corta: lascia posto alla X
+    box((36, 55, 52, 63), 4, fg)
     w = 7.5 * u                              # X di chiusura (x 58-80, y 54-76)
     a, b, c, e = 58 * u, 54 * u, 80 * u, 76 * u
-    d.line([a, b, c, e], fill=ICON_FG, width=int(w))
-    d.line([a, e, c, b], fill=ICON_FG, width=int(w))
+    d.line([a, b, c, e], fill=fg, width=int(w))
+    d.line([a, e, c, b], fill=fg, width=int(w))
     for x, y in ((a, b), (c, e), (a, e), (c, b)):
-        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=ICON_FG)
+        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=fg)
     d.rectangle([20 * u, 86 * u, 76 * u, 90 * u], fill=ICON_LINE)   # riga del colore dell'app
     im.resize((px, px), Image.LANCZOS).save(path, optimize=True)
 
@@ -325,6 +331,8 @@ def main(build):
         E("application", [("android:name", PKG + ".App"), ("android:label", "Task Manager"),
                           ("android:icon", Ref(ID_DRAWABLE_IC)),
                           ("android:theme", Ref(THEME_DEVICE_DEFAULT_NO_ACTION_BAR))], [
+            # 1.5.3: icona chiara per il tema giorno (launcher, Store e Task Manager la leggono da qui)
+            E("meta-data", [("android:name", "mg4.icona_giorno"), ("android:resource", Ref(ID_DRAWABLE_IC_DAY))]),
             E("activity", [("android:name", PKG + ".MainActivity"), ("android:label", "Task Manager"),
                            ("android:exported", True), ("android:launchMode", 2),
                            ("android:excludeFromRecents", True), ("android:configChanges", Hex(config_changes))], [
@@ -379,22 +387,26 @@ def main(build):
         "res/xml/tm_keys.xml": axml(a11y),
         "resources.arsc": arsc([
             # tipo 1 (id 0x7F01…, come prima): icona per ogni densità; la predefinita è quella mdpi
-            ("mipmap", ["ic"], [(None, {"ic": "res/mipmap-mdpi-v4/ic.png"})]
-             + [(dens, {"ic": icon_name(dens)}) for dens, _ in ICON_DENSITIES]),
+            ("mipmap", ["ic", "ic_giorno"],
+             [(None, {"ic": icon_name(160), "ic_giorno": icon_name(160, True)})]
+             + [(dens, {"ic": icon_name(dens), "ic_giorno": icon_name(dens, True)}) for dens, _ in ICON_DENSITIES]),
             ("xml", ["tm_keys"], [(None, {"tm_keys": "res/xml/tm_keys.xml"})]),
             ("string", STRING_KEYS, STRING_CONFIGS),
         ]),
     }
     for dens, px in ICON_DENSITIES:
-        icon_path = os.path.join(build, "ic-%d.png" % dens)
-        icon(icon_path, px)
-        files[icon_name(dens)] = open(icon_path, "rb").read()
+        for day in (False, True):
+            icon_path = os.path.join(build, "ic%s-%d.png" % ("_giorno" if day else "", dens))
+            icon(icon_path, px, day)
+            files[icon_name(dens, day)] = open(icon_path, "rb").read()
+    # 1.5.3: testo completo della licenza dentro l'APK, letto offline dalla voce Licenza
+    files["assets/LICENSE"] = open("LICENSE", "rb").read()
     files["classes.dex"] = open(os.path.join(build, "classes.dex"), "rb").read()
 
     out = os.path.join(build, "unsigned.apk")
     with zipfile.ZipFile(out, "w") as z:
         for name in ["AndroidManifest.xml", "classes.dex", "resources.arsc"] + [icon_name(d) for d, _ in ICON_DENSITIES] + [
-                     "res/xml/tm_keys.xml"]:
+                     icon_name(d, True) for d, _ in ICON_DENSITIES] + ["res/xml/tm_keys.xml", "assets/LICENSE"]:
             stored = name == "resources.arsc" or name.endswith(".png")
             z.writestr(zipfile.ZipInfo(name, (2026, 10, 10, 12, 0, 0)), files[name],
                        compress_type=zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED)

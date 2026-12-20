@@ -1,0 +1,51 @@
+# Release automatica (1.5.3, come le altre app MG4: modello di MG4 Clima).
+# Parte quando su main cambia releases/latest.json (push fatto solo dopo l'ok di Ernesto). Gli APK li compila la chat
+# con le chiavi locali e li mette in releases/: qui non si compila niente e non serve nessun secret.
+# Crea la Release v<versione> e allega i due APK con i nomi che MG4 Store e l'aggiornamento dell'app cercano già:
+# MG4-TaskManager-system.apk e MG4-TaskManager.apk. Se la Release esiste già non tocca niente (né Release né APK
+# vecchi). Si può lanciare anche a mano da Actions → «Release automatica» → Run workflow, per recuperare una versione.
+name: Release automatica
+
+on:
+  push:
+    branches: [main]
+    paths: ['releases/latest.json', '.github/workflows/release-automatica.yml']
+  workflow_dispatch:
+    inputs:
+      versione:
+        description: "Versione da pubblicare (vuoto = quella di releases/latest.json), es. 1.5.3"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: release-automatica
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepara la Release (controlla dimensione e sha256 degli APK)
+        id: p
+        env:
+          VERSIONE: ${{ github.event.inputs.versione }}
+        run: |
+          python3 tools/release-automatica.py --versione "$VERSIONE" --cartella "$RUNNER_TEMP/rel" --github-output
+
+      - name: Crea la Release (solo se non c'è già)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.p.outputs.tag }}
+          ULTIMA: ${{ steps.p.outputs.ultima }}
+          NOTE: ${{ steps.p.outputs.note }}
+          FILES: ${{ steps.p.outputs.files }}
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La Release $TAG esiste già: non tocco niente."
+            exit 0
+          fi
+          gh release create "$TAG" $FILES -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "MG4 Task Manager $TAG" --notes-file "$NOTE" --latest="$ULTIMA"
+          echo "Creata la Release $TAG con: $FILES"

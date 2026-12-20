@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package it.mg4.taskmanager;
 
 import android.app.Activity;
@@ -70,6 +72,82 @@ public class SettingsActivity extends Activity {
         sec = b != null ? b.getInt(EXTRA_SECTION, SEC_APP) : getIntent().getIntExtra(EXTRA_SECTION, SEC_APP);
         setContentView(build());
         show(sec);
+        themeObs = Pal.watchTheme(this, new Runnable() {
+            @Override
+            public void run() {
+                themeMaybeChanged();
+            }
+        });
+    }
+
+    private android.database.ContentObserver themeObs;
+    private FrameLayout frameRoot;
+    private View licenseView;
+
+    /**
+     * 1.5.3: testo completo della licenza (in inglese, com'è l'originale) in una schermata scorrevole sopra le
+     * impostazioni, con la X piccola a destra del titolo.
+     */
+    private void showLicense() {
+        String txt;
+        try {
+            txt = License.read(this);
+        } catch (Exception e) {
+            toast(L.s(S.t_license_missing));
+            return;
+        }
+        if (licenseView != null) frameRoot.removeView(licenseView);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackground(p.round(p.panel, 28));
+        panel.setPadding(p.px(40), p.px(28), p.px(40), p.px(20));
+        panel.setClickable(true);   // i tocchi non passano alle impostazioni sotto
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(p.line(L.s(S.s_license) + " · GNU GPL-3.0", 38, p.text, Pal.REG), new LinearLayout.LayoutParams(0, -2, 1));
+        View close = p.closeX(L.s(S.b_close_window), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                hideLicense();
+            }
+        });
+        head.addView(close, new LinearLayout.LayoutParams(p.px(Pal.SMALL), p.px(Pal.SMALL)));
+        panel.addView(head);
+        ScrollView sv = new ScrollView(this);
+        TextView body = p.text(txt, 20, p.text, Pal.REG);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setPadding(0, p.px(20), 0, p.px(20));
+        sv.addView(body);
+        panel.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -1);
+        lp.setMargins(p.px(20), p.px(20), p.px(20), p.px(20));
+        frameRoot.addView(panel, lp);
+        licenseView = panel;
+    }
+
+    private void hideLicense() {
+        if (licenseView != null) frameRoot.removeView(licenseView);
+        licenseView = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (licenseView != null) {
+            hideLicense();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    /** 1.5.3: giorno/notte cambiati dal launcher mentre le impostazioni sono aperte: si ridisegnano subito. */
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration nc) {
+        super.onConfigurationChanged(nc);
+        themeMaybeChanged();
+    }
+
+    private void themeMaybeChanged() {
+        if (!isFinishing() && new Pal(this).day != p.day) recreate();
     }
 
     @Override
@@ -92,6 +170,7 @@ public class SettingsActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (themeObs != null) Pal.unwatchTheme(this, themeObs);
         bg.shutdown();
         super.onDestroy();
     }
@@ -114,6 +193,7 @@ public class SettingsActivity extends Activity {
 
     private View build() {
         FrameLayout root = new FrameLayout(this);
+        frameRoot = root;
         root.setFitsSystemWindows(true);
         root.setBackgroundColor(p.bg);
         LinearLayout panel = new LinearLayout(this);
@@ -580,6 +660,18 @@ public class SettingsActivity extends Activity {
                         if (!isFinishing()) show(sec);
                     }
                 });
+            }
+        }), p.px(24));
+
+        // 1.5.3: voce Licenza (GPL-3.0 o successive), sopra «Disinstalla», tutto senza internet
+        g = group(L.s(S.s_license));
+        row(g, L.f(S.lic_copyright, L.s(S.app_name)), L.s(S.lic_free) + " " + L.s(S.lic_warranty));
+        row(g, L.f(S.lic_source, License.SOURCE), L.s(S.lic_third));
+        r = row(g, L.s(S.s_license), null);
+        addRight(r, p.plain(L.s(S.b_license_read), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showLicense();
             }
         }), p.px(24));
 

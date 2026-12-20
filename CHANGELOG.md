@@ -4,7 +4,7 @@
 
 ## Italiano
 
-#### 1.5.2
+#### 1.5.2 (non uscita: è dentro la 1.5.3)
 - **Le app 360 non si chiudono più:** MG4 Vista e le altre app che sostituiscono la telecamera restano aperte anche
   con «Chiudi tutto», così in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in
   sottofondo (Clima, Radio, ADB, Voice, Store, Games).
@@ -12,7 +12,7 @@
   pubblicato; se non lo è, lo scarta.
 - **Ingranaggio e X** uguali a quelli del launcher MG4.
 
-#### 1.5.1
+#### 1.5.1 (non uscita: è dentro la 1.5.3)
 - **Nuova icona** nello stile delle altre app MG4: riquadro scuro, simbolo bianco e riga rossa sotto.
 - **Log:** ora partono davvero. Se l'invio non riesce (per esempio appena accesa l'auto, senza rete), l'app riprova
   da sola dopo 10 minuti.
@@ -56,7 +56,7 @@ Molte idee arrivano dalle segnalazioni (issue) degli utenti: grazie!
 
 ## English
 
-#### 1.5.2
+#### 1.5.2 (never released: included in 1.5.3)
 - **360 apps are never closed:** MG4 Vista and the other apps that replace the camera stay open even with
   "Close all", so the camera always opens in reverse. MG4 apps that work in the background (Clima, Radio, ADB, Voice,
   Store, Games) are protected too.
@@ -64,7 +64,7 @@ Molte idee arrivano dalle segnalazioni (issue) degli utenti: grazie!
   if it isn't, it is discarded.
 - **Gear and X** like the ones in the MG4 launcher.
 
-#### 1.5.1
+#### 1.5.1 (never released: included in 1.5.3)
 - **New icon** in the style of the other MG4 apps: dark tile, white symbol and a red line underneath.
 - **Logs:** they are now actually sent. If sending fails (for example right after starting the car, with no
   network), the app tries again by itself after 10 minutes.

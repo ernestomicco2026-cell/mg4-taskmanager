@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Controlla gli APK appena compilati con gli strumenti ufficiali di Android (aapt2 + apksigner):
 # manifest e risorse leggibili, testi tradotti presenti, firma valida, versione attesa.
 # Uso: BUILD_TOOLS=$ANDROID_HOME/build-tools/34.0.0 sh verify.sh [versione attesa]

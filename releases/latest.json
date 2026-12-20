@@ -1,0 +1,12 @@
+{
+  "version": "1.5.3",
+  "apk": "releases/MG4-TaskManager-system-1.5.3.apk",
+  "size": 305123,
+  "sha256": "bf0d7549f3a81c68bd34139d9b8ffe95192400e176c6b6c4ad3d2e11b3598322",
+  "notes": "La 1.5.1 e la 1.5.2 non sono mai uscite: questa versione le contiene tutte e due. Le app 360 non si chiudono più: MG4 Vista e le altre app che sostituiscono la telecamera restano aperte anche con «Chiudi tutto», così in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in sottofondo (Clima, Radio, ADB, Voice, Store, Games). Aggiornamenti più sicuri: prima di installare, l'app controlla che il file scaricato sia proprio quello pubblicato; se non lo è, lo scarta. Log: ora partono davvero; se l'invio non riesce, l'app riprova da sola dopo 10 minuti. Nuova icona nello stile delle altre app MG4, chiara col tema giorno e scura col tema notte. X e ingranaggio uguali in tutte le app MG4: tasti grandi in alto a destra, X tonda nelle impostazioni. Icone delle app MG4 nella lista chiare o scure secondo il tema, aggiornate subito quando il tema cambia. Licenza: nuova voce in Impostazioni → Sistema, con il testo completo leggibile anche senza internet.",
+  "normale": {
+    "apk": "releases/MG4-TaskManager-1.5.3.apk",
+    "size": 304980,
+    "sha256": "137d5fde2fe0b6d3a1220fb8fe43ace80bfac830d18fe1c44abc341790d4fa5e"
+  }
+}

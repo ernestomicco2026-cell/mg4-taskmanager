@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Disegna docs/hero.png per il README: il Task Manager aperto sopra la home MG4 (tema notte, palette MG4).
 Uso: python3 tools/hero.py   (serve Pillow e un font sans: Inter, Roboto o DejaVu)
 È un'illustrazione, non uno screenshot: niente loghi, solo i colori della palette del launcher SWI68."""

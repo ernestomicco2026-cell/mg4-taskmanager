@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Manifest in chiaro solo per le prove Robolectric: quello vero lo scrive build_apk.py nell'APK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.mg4.taskmanager">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
+    <application android:name="it.mg4.taskmanager.App" android:label="Task Manager">
+        <activity android:name="it.mg4.taskmanager.MainActivity" android:exported="true" />
+        <activity android:name="it.mg4.taskmanager.SettingsActivity" />
+    </application>
+</manifest>

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Controlla i testi di MG4 Task Manager (come controlla-testi.py di MG4 Energia).
 Uso: python3 tools/controlla-testi.py   (dalla cartella del repository)
 

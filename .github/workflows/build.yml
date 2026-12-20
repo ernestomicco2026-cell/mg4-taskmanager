@@ -1,4 +1,4 @@
-# Build di controllo: a ogni push compila le due edizioni, le verifica con aapt2/apksigner
+# Build di controllo: a ogni push compila le due edizioni, senza secret, le verifica con aapt2/apksigner
 # e le allega all'esecuzione (scheda Actions → esecuzione → Artifacts) per provarle prima della Release.
 name: Build
 
@@ -27,30 +27,21 @@ jobs:
       - name: Pillow (icona)
         run: pip install --quiet pillow
 
-      - name: Chiave di firma
-        env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      - name: Chiave di firma di prova
+        # 1.5.3: nessun secret. Le chiavi vere (tm.keystore, ponte dei log) restano fuori da GitHub: qui si firma con
+        # una chiave temporanea e si compila senza chiave dei log, solo per controllare che tutto compili.
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > release.keystore
-          else
-            # senza secret (es. fork): chiave temporanea, solo per verificare che compili
-            keytool -genkeypair -keystore release.keystore -storepass taskmanager -keypass taskmanager \
-                    -alias tm -keyalg RSA -keysize 2048 -validity 1 -dname "CN=CI" -noprompt
-          fi
+          keytool -genkeypair -keystore prova.keystore -storepass taskmanager -keypass taskmanager \
+                  -alias tm -keyalg RSA -keysize 2048 -validity 1 -dname "CN=CI" -noprompt
+          echo "Firma con chiave temporanea e nessuna chiave dei log: questi APK servono solo come controllo, non si pubblicano."
 
-      - name: Compila APK
-        env:
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
-          # chiave e indirizzo del ponte dei log (secret del repository): senza, l'APK non invia i log
-          MG4_LOG_TOKEN: ${{ secrets.MG4_LOG_TOKEN }}
-          MG4_LOG_RELAY: ${{ secrets.MG4_LOG_RELAY }}
+      - name: Controlli e compilazione
         run: |
           python3 tools/controlla-testi.py
+          python3 tools/controlla-licenza.py
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-28/android.jar"
           export D8="$ANDROID_HOME/build-tools/34.0.0/d8"
-          export KEYSTORE=release.keystore
-          export KEYSTORE_PASS="${KEYSTORE_PASS:-taskmanager}"
+          export KEYSTORE=prova.keystore KEYSTORE_PASS=taskmanager
           sh build.sh
 
       - name: Verifica APK

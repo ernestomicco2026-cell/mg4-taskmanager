@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package it.mg4.taskmanager;
 
 import android.content.Context;
@@ -106,13 +108,37 @@ final class Verifiche {
 
     /** Invio dei log: chiave del ponte presente nell'APK e ultimo esito. */
     static String log(Context c) {
-        if (!LogSend.configured()) return NO + " chiave o indirizzo del ponte assenti in questo APK";
+        // 1.5.3: prima di tutto se nell'APK c'è la chiave del ponte (solo sì/no, mai la chiave) e l'ultimo invio riuscito
+        String head = "chiave del ponte nell'APK: " + (LogSend.configured() ? "sì" : "no")
+                + " · ultimo invio riuscito: " + LogSend.lastOk(c);
+        if (!LogSend.configured()) return NO + " " + head;
         String last = LogSend.lastResult(c);
-        if (last.contains("non accetta") || last.contains("rifiuta")) return NO + " " + last;
+        if (last.contains("non accetta") || last.contains("rifiuta")) return NO + " " + head + " · " + last;
         long pausa = Diag.sp(c).getLong("pause_until", 0) - System.currentTimeMillis();
-        return (last.contains("riuscito") || "mai".equals(last) ? SI : NO) + " configurato · automatico "
-                + (LogSend.autoEnabled(c) ? "acceso" : "spento") + " · ultimo " + last
+        return (last.contains("riuscito") || "mai".equals(last) ? SI : NO) + " " + head + " · automatico "
+                + (LogSend.autoEnabled(c) ? "acceso" : "spento") + " · ultimo tentativo " + last
                 + (pausa > 0 ? " · in pausa ancora " + (pausa / 60000) + " min" : "");
+    }
+
+    /** 1.5.3: righe calcolate dalla schermata principale dopo il disegno (posizioni dei tasti, icone delle schede). */
+    static volatile String tasti = "non disponibile (schermata principale non ancora disegnata)";
+    static volatile String icone = "non disponibile (elenco non ancora mostrato)";
+
+    /**
+     * 1.5.3, verifica.licenza: il testo completo della GPL dentro l'APK (assets/LICENSE) si apre e la voce «Licenza»
+     * c'è in Impostazioni → Sistema (il suo testo esiste nella lingua in uso).
+     */
+    static String licenza(Context c) {
+        try {
+            String txt = License.read(c);
+            boolean gpl = txt.contains("GNU GENERAL PUBLIC LICENSE") && txt.contains("Version 3");
+            String voce = L.s(S.s_license);
+            if (!gpl) return NO + " assets/LICENSE non è la GPL-3.0 (" + txt.length() + " caratteri)";
+            if (voce == null || voce.isEmpty()) return NO + " voce Licenza senza testo";
+            return SI + " assets/LICENSE " + txt.length() + " caratteri (GPL-3.0), voce «" + voce + "» in Sistema";
+        } catch (Throwable e) {
+            return NO + " assets/LICENSE non si apre (" + e.getClass().getSimpleName() + ")";
+        }
     }
 
     /** Schermo: misure e scala rispetto alla schermata di progetto 1920×720. */
@@ -154,7 +180,10 @@ final class Verifiche {
                 + "verifica.log: " + log(c) + "\n"
                 + "verifica.schermo: " + schermo(c) + "\n"
                 + "verifica.tema: " + tema(c) + "\n"
-                + "verifica.icona: " + icona(c);
+                + "verifica.icona: " + icona(c) + "\n"
+                + "verifica.licenza: " + licenza(c) + "\n"
+                + "verifica.tasti: " + tasti + "\n"
+                + "verifica.icone: " + icone;
     }
 
     /** All'avvio della schermata: le righe nel log di Android (MG4 Collaudo le legge da lì). */

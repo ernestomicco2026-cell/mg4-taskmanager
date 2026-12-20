@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Testi di MG4 Task Manager in 8 lingue (come MG4 Energia, MG4 Clima e il launcher MG4).
 
 Ogni voce: chiave -> (it, en, es, de, pt, fr, tr, pl). L'italiano è la lingua di riserva (configurazione predefinita).
@@ -392,6 +394,42 @@ S = {
     "t_log_failed": ("Log non inviati: %1$s", "Logs not sent: %1$s", "Registros no enviados: %1$s", "Logs nicht gesendet: %1$s", "Registos não enviados: %1$s", "Journaux non envoyés : %1$s", "Kayıtlar gönderilmedi: %1$s", "Nie wysłano dzienników: %1$s"),
     "t_log_off": ("Questa versione non invia i log", "This version doesn't send logs", "Esta versión no envía registros", "Diese Version sendet keine Logs", "Esta versão não envia registos", "Cette version n'envoie pas de journaux", "Bu sürüm kayıt göndermiyor", "Ta wersja nie wysyła dzienników"),
     "t_log_sending": ("Invio dei log…", "Sending logs…", "Enviando registros…", "Logs werden gesendet…", "A enviar registos…", "Envoi des journaux…", "Kayıtlar gönderiliyor…", "Wysyłanie dzienników…"),
+    # 1.5.3: voce Licenza (regola comune MG4 del 19/12) — ordine: it, en, es, de, pt, fr, tr, pl
+    "s_license": ("Licenza", "License", "Licencia", "Lizenz", "Licença", "Licence", "Lisans", "Licencja"),
+    "lic_copyright": ("%1$s © 2026 ernestomicco2026-cell e gli autori dei contributi",
+                      "%1$s © 2026 ernestomicco2026-cell and the contributors",
+                      "%1$s © 2026 ernestomicco2026-cell y los autores de las contribuciones",
+                      "%1$s © 2026 ernestomicco2026-cell und die Autoren der Beiträge",
+                      "%1$s © 2026 ernestomicco2026-cell e os autores das contribuições",
+                      "%1$s © 2026 ernestomicco2026-cell et les auteurs des contributions",
+                      "%1$s © 2026 ernestomicco2026-cell ve katkıda bulunanlar",
+                      "%1$s © 2026 ernestomicco2026-cell i autorzy wkładów"),
+    "lic_free": ("Software libero con licenza GNU GPL-3.0 o successive: si può usare, studiare, modificare e ridistribuire con la stessa licenza.",
+                 "Free software under the GNU GPL-3.0 or later: you may use, study, modify and redistribute it under the same license.",
+                 "Software libre con licencia GNU GPL-3.0 o posterior: se puede usar, estudiar, modificar y redistribuir con la misma licencia.",
+                 "Freie Software unter der GNU GPL-3.0 oder später: Sie darf unter derselben Lizenz genutzt, untersucht, verändert und weitergegeben werden.",
+                 "Software livre com licença GNU GPL-3.0 ou posterior: pode ser usado, estudado, modificado e redistribuído com a mesma licença.",
+                 "Logiciel libre sous licence GNU GPL-3.0 ou ultérieure : on peut l'utiliser, l'étudier, le modifier et le redistribuer sous la même licence.",
+                 "GNU GPL-3.0 veya sonraki sürümleri lisanslı özgür yazılım: aynı lisansla kullanılabilir, incelenebilir, değiştirilebilir ve yeniden dağıtılabilir.",
+                 "Wolne oprogramowanie na licencji GNU GPL-3.0 lub nowszej: można je używać, badać, zmieniać i rozpowszechniać na tej samej licencji."),
+    "lic_warranty": ("Fornito senza alcuna garanzia.", "Provided without any warranty.", "Se proporciona sin ninguna garantía.",
+                     "Ohne jegliche Gewährleistung.", "Fornecido sem qualquer garantia.", "Fourni sans aucune garantie.",
+                     "Hiçbir garanti olmadan sunulur.", "Dostarczane bez żadnej gwarancji."),
+    "lic_source": ("Codice sorgente: %1$s", "Source code: %1$s", "Código fuente: %1$s", "Quellcode: %1$s",
+                   "Código-fonte: %1$s", "Code source : %1$s", "Kaynak kodu: %1$s", "Kod źródłowy: %1$s"),
+    "lic_third": ("Parti di terzi: la chiave di firma «platform» di prova di AOSP (Android Open Source Project, Apache License 2.0), usata solo per firmare l'edizione di sistema. Marchi e loghi di MG e SAIC restano dei loro proprietari.",
+                  "Third-party parts: the AOSP test «platform» signing key (Android Open Source Project, Apache License 2.0), used only to sign the system edition. MG and SAIC trademarks and logos belong to their owners.",
+                  "Partes de terceros: la clave de firma «platform» de prueba de AOSP (Android Open Source Project, Apache License 2.0), usada solo para firmar la edición de sistema. Las marcas y logotipos de MG y SAIC pertenecen a sus propietarios.",
+                  "Teile Dritter: der AOSP-Test-Signaturschlüssel „platform“ (Android Open Source Project, Apache License 2.0), nur zum Signieren der Systemausgabe. Marken und Logos von MG und SAIC gehören ihren Inhabern.",
+                  "Partes de terceiros: a chave de assinatura «platform» de teste do AOSP (Android Open Source Project, Apache License 2.0), usada só para assinar a edição de sistema. As marcas e logótipos da MG e da SAIC pertencem aos seus proprietários.",
+                  "Parties tierces : la clé de signature « platform » de test d'AOSP (Android Open Source Project, Apache License 2.0), utilisée seulement pour signer l'édition système. Les marques et logos de MG et SAIC appartiennent à leurs propriétaires.",
+                  "Üçüncü taraf parçalar: AOSP'nin deneme «platform» imza anahtarı (Android Open Source Project, Apache License 2.0), yalnızca sistem sürümünü imzalamak için. MG ve SAIC markaları ve logoları sahiplerine aittir.",
+                  "Części stron trzecich: testowy klucz podpisu „platform” z AOSP (Android Open Source Project, Apache License 2.0), używany tylko do podpisania edycji systemowej. Znaki towarowe i logo MG i SAIC należą do ich właścicieli."),
+    "b_license_read": ("Leggi la licenza", "Read the license", "Leer la licencia", "Lizenz lesen", "Ler a licença",
+                       "Lire la licence", "Lisansı oku", "Przeczytaj licencję"),
+    "t_license_missing": ("Testo della licenza non trovato", "License text not found", "Texto de la licencia no encontrado",
+                          "Lizenztext nicht gefunden", "Texto da licença não encontrado", "Texte de la licence introuvable",
+                          "Lisans metni bulunamadı", "Nie znaleziono tekstu licencji"),
     "s_uninstall_self": ("Disinstalla Task Manager", "Uninstall Task Manager", "Desinstalar Task Manager", "Task Manager deinstallieren", "Desinstalar o Task Manager", "Désinstaller Task Manager", "Task Manager'ı kaldır", "Odinstaluj Task Manager"),
     "s_uninstall_self_sub": (
         "Le app si riaprono normalmente e niente dell'auto viene modificato", "Apps reopen normally and nothing in the car is changed",

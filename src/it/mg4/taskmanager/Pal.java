@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package it.mg4.taskmanager;
 
 import android.app.Activity;
@@ -79,6 +81,32 @@ final class Pal {
                 == Configuration.UI_MODE_NIGHT_YES;
         src[0] = "configurazione di Android (" + (night ? "notte" : "giorno") + ")";
         return !night;
+    }
+
+    /**
+     * 1.5.3: avvisa quando il launcher cambia giorno/notte su SWI69/SWI132 (Settings.System SKIN_THEME_CONFIG); su
+     * SWI68/SWI133 arriva come cambio di configurazione (uiMode). null se non si può osservare: nessun errore.
+     */
+    static android.database.ContentObserver watchTheme(Context c, final Runnable changed) {
+        try {
+            android.database.ContentObserver o = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    changed.run();
+                }
+            };
+            c.getContentResolver().registerContentObserver(Settings.System.getUriFor(SKIN_KEY), false, o);
+            return o;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    static void unwatchTheme(Context c, android.database.ContentObserver o) {
+        try {
+            c.getContentResolver().unregisterContentObserver(o);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Tema scritto nel sistema dal launcher MG4: 1 = notte, 0 = giorno, -1 = non c'è. */
@@ -184,42 +212,60 @@ final class Pal {
         return t;
     }
 
-    /** Bottone tondo con la X, per chiudere (72×72, in alto a destra come nelle altre app MG4). */
-    /** X del launcher SWI68 (ic_close): cerchio 64 con sfondo chip, icona 30 color testo. */
-    View closeX(String descr, View.OnClickListener l) {
-        return new Glyph(Glyph.CLOSE, descr, l);
-    }
-
-    /** Ingranaggio del launcher SWI68 (ic_gear): cerchio 64 con sfondo chip, icona 30 color testo. */
-    View gear(String descr, View.OnClickListener l) {
-        return new Glyph(Glyph.GEAR, descr, l);
-    }
-
-    /**
-     * 1.5.2: X e ingranaggio disegnati con gli stessi tracciati dei vettori ic_close e ic_gear del launcher SWI68
-     * (riquadro 24, tratto 1.8, estremità e giunti arrotondati), dentro il cerchio da 64 con l'icona da 30, come
-     * Ui.iconButton(…, 64, 30, 32, …) del launcher. Niente risorse nuove: si disegna sul Canvas.
+    /*
+     * 1.5.3, regola comune MG4 del 19/12 (X e ingranaggio):
+     * - TASTO GRANDE (schermata principale): riquadro 72×72, angoli 22, fondo chip; X di MG4 Clima (ic_close,
+     *   riquadro 40, tratto 4.5) disegnata 54×40 al centro; ingranaggio ic_gear del launcher SWI68 (riquadro 24,
+     *   tratto 1.8) disegnato 40×40 al centro; tutti e due color «sub».
+     * - TASTO PICCOLO (impostazioni e finestre sopra): la X del launcher SWI68, cerchio 64 fondo chip, ic_close
+     *   (riquadro 24, tratto 1.8) da 30 al centro, color «text».
+     * Disegnati sul Canvas con gli stessi tracciati e le stesse trasformazioni dei vettori (setBounds come Clima).
      */
+    static final int BIG = 72, BIG_R = 22, SMALL = 64;
+
+    /** X grande della schermata principale (72×72). */
+    View closeBig(String descr, View.OnClickListener l) {
+        return new Glyph(Glyph.BIG_CLOSE, descr, l);
+    }
+
+    /** Ingranaggio grande della schermata principale (72×72). */
+    View gearBig(String descr, View.OnClickListener l) {
+        return new Glyph(Glyph.BIG_GEAR, descr, l);
+    }
+
+    /** X piccola delle impostazioni e delle finestre sopra la schermata (cerchio 64). */
+    View closeX(String descr, View.OnClickListener l) {
+        return new Glyph(Glyph.SMALL_CLOSE, descr, l);
+    }
+
     final class Glyph extends View {
-        static final int CLOSE = 0, GEAR = 1;
-        private final int kind;
+        static final int SMALL_CLOSE = 0, BIG_CLOSE = 1, BIG_GEAR = 2;
+        final int kind;
+        /** Colore del disegno (per verifica.tasti). */
+        final int ink;
         private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path path = new android.graphics.Path();
-        private final GradientDrawable bg = round(chip, 32);
 
         Glyph(int kind, String descr, View.OnClickListener l) {
             super(c);
             this.kind = kind;
-            setContentDescription(descr);
+            setContentDescription(descr);   // invariata: la usano l'accessibilità e MG4 Collaudo
             setOnClickListener(l);
             setClickable(true);
-            setBackground(bg);
+            boolean big = kind != SMALL_CLOSE;
+            setBackground(big ? round(chip, BIG_R) : round(chip, SMALL / 2));
+            ink = big ? sub : text;
             stroke.setStyle(Paint.Style.STROKE);
             stroke.setStrokeCap(Paint.Cap.ROUND);
             stroke.setStrokeJoin(Paint.Join.ROUND);
-            stroke.setColor(text);
-            setMinimumWidth(px(64));
-            setMinimumHeight(px(64));
+            stroke.setColor(ink);
+            setMinimumWidth(px(big ? BIG : SMALL));
+            setMinimumHeight(px(big ? BIG : SMALL));
+        }
+
+        /** Misura di progetto del tasto (72 o 64). */
+        int design() {
+            return kind == SMALL_CLOSE ? SMALL : BIG;
         }
 
         @Override
@@ -230,27 +276,43 @@ final class Pal {
 
         @Override
         protected void onDraw(Canvas cv) {
-            float icon = Math.min(getWidth(), getHeight()) * 30f / 64f;   // icona 30 nel cerchio 64
-            float u = icon / 24f;                                          // unità del riquadro 24 del vettore
-            float ox = (getWidth() - icon) / 2f, oy = (getHeight() - icon) / 2f;
-            stroke.setStrokeWidth(1.8f * u);
+            float k = Math.min(getWidth(), getHeight()) / (float) design();   // px per unità di progetto
             path.reset();
-            if (kind == CLOSE) {
-                path.moveTo(ox + 6 * u, oy + 6 * u);
-                path.lineTo(ox + 18 * u, oy + 18 * u);
-                path.moveTo(ox + 18 * u, oy + 6 * u);
-                path.lineTo(ox + 6 * u, oy + 18 * u);
+            if (kind == BIG_CLOSE) {
+                // ic_close di Clima: M11,11 L29,29 M29,11 L11,29 nel riquadro 40, con i limiti 54×40 a (9, 16)
+                float ox = 9 * k, oy = 16 * k, sx = 54f / 40f * k, sy = k;
+                stroke.setStrokeWidth(4.5f * Math.min(sx, sy));
+                path.moveTo(ox + 11 * sx, oy + 11 * sy);
+                path.lineTo(ox + 29 * sx, oy + 29 * sy);
+                path.moveTo(ox + 29 * sx, oy + 11 * sy);
+                path.lineTo(ox + 11 * sx, oy + 29 * sy);
                 cv.drawPath(path, stroke);
+            } else if (kind == BIG_GEAR) {
+                // ic_gear del launcher: riquadro 24 disegnato 40×40 al centro del 72
+                float o = 16 * k, u = 40f / 24f * k;
+                stroke.setStrokeWidth(1.8f * u);
+                gear(cv, o, o, u);
             } else {
-                for (int i = 0; i < GEAR_PTS.length; i += 2) {
-                    float x = ox + GEAR_PTS[i] * u, y = oy + GEAR_PTS[i + 1] * u;
-                    if (i == 0) path.moveTo(x, y);
-                    else path.lineTo(x, y);
-                }
-                path.close();
+                // ic_close del launcher: M6,6 L18,18 M18,6 L6,18 nel riquadro 24, icona 30 al centro del 64
+                float o = 17 * k, u = 30f / 24f * k;
+                stroke.setStrokeWidth(1.8f * u);
+                path.moveTo(o + 6 * u, o + 6 * u);
+                path.lineTo(o + 18 * u, o + 18 * u);
+                path.moveTo(o + 18 * u, o + 6 * u);
+                path.lineTo(o + 6 * u, o + 18 * u);
                 cv.drawPath(path, stroke);
-                cv.drawCircle(ox + 12 * u, oy + 12 * u, 3.4f * u, stroke);
             }
+        }
+
+        private void gear(Canvas cv, float ox, float oy, float u) {
+            for (int i = 0; i < GEAR_PTS.length; i += 2) {
+                float x = ox + GEAR_PTS[i] * u, y = oy + GEAR_PTS[i + 1] * u;
+                if (i == 0) path.moveTo(x, y);
+                else path.lineTo(x, y);
+            }
+            path.close();
+            cv.drawPath(path, stroke);
+            cv.drawCircle(ox + 12 * u, oy + 12 * u, 3.4f * u, stroke);
         }
     }
 
