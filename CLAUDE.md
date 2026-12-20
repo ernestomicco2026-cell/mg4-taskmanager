@@ -115,3 +115,5 @@ KEYSTORE=tm.keystore KEYSTORE_PASS=<password> sh build.sh
   ai file di codice): non toglierli. Il codice sorgente resta pubblico.
 - Riga in cima a ogni file di codice del progetto (dopo `#!`): `SPDX-License-Identifier: GPL-3.0-or-later` e
   `Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi` (mai nome e cognome di Ernesto).
+- Nome e cognome di Ernesto mai nell'app, nel codice, nel README o nel copyright: `tools/controlla-licenza.py` lo
+  controlla (unica eccezione, decisa da lui: il link PayPal `paypal.me/ErnestoMicco`).

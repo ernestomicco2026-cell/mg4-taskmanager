@@ -8,7 +8,10 @@ Uso: python3 tools/controlla-licenza.py   (dalla cartella del repository)
 1. ogni file di codice del progetto (.java, .kt, .py, .sh) ha in cima, dopo l'eventuale riga #!, la riga
    SPDX-License-Identifier: GPL-3.0-or-later e la riga di copyright;
 2. il file LICENSE c'è ed è la GNU GPL versione 3;
-3. il README cita «GPL-3.0 o successive».
+3. il README cita «GPL-3.0 o successive»;
+4. nel codice e nei testi dell'app e del repository non compare il nome e cognome di Ernesto (regola del 20/12:
+   al massimo l'account GitHub «ernestomicco2026-cell»). Esclusi CLAUDE.md, che lo nomina come chi decide, e il testo
+   originale della GPL (LICENSE).
 Esclusi: i file generati e i file di terzi, elencati qui sotto. Esce con errore se trova problemi.
 """
 import glob
@@ -51,7 +54,27 @@ readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
 if "GPL-3.0 o successive" not in readme or "GPL-3.0 or later" not in readme:
     errori.append("README senza «GPL-3.0 o successive» / «GPL-3.0 or later»")
 
-print("%d file di codice controllati, %d esclusi" % (controllati, len(ESCLUSI)))
+# 4. nome e cognome: mai, in nessun file di codice, testo dell'app o documento del repository
+import re
+NOME = re.compile(r"ernesto[\s_.\-]*micco(?!2026)", re.I)
+NOME_ESCLUSI = {"CLAUDE.md", "LICENSE"}
+# indirizzi che non si possono cambiare senza romperli (es. il conto PayPal per le donazioni): solo con l'ok di Ernesto
+NOME_PERMESSI = ["paypal.me/ErnestoMicco"]   # deciso da Ernesto il 20/12: il link PayPal resta
+nomi = 0
+for p in sorted(glob.glob(os.path.join(ROOT, "**", "*"), recursive=True)):
+    rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+    if not os.path.isfile(p) or rel in NOME_ESCLUSI or "/build/" in "/" + rel or rel.startswith((".git/", "releases/")):
+        continue
+    if not rel.endswith((".java", ".kt", ".py", ".sh", ".gradle", ".json", ".md", ".txt", ".yml", ".xml")):
+        continue
+    nomi += 1
+    for n, riga in enumerate(open(p, encoding="utf-8", errors="replace").read().split("\n"), 1):
+        for m in NOME.finditer(riga):
+            if any(x in riga for x in NOME_PERMESSI):
+                continue
+            errori.append("%s:%d nome e cognome di Ernesto («%s»): usare ernestomicco2026-cell" % (rel, n, m.group(0)))
+
+print("%d file di codice controllati, %d esclusi · %d file controllati per il nome" % (controllati, len(ESCLUSI), nomi))
 for e in errori:
     print("ERRORE:", e)
 if errori:
