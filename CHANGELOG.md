@@ -40,6 +40,8 @@
 #### 1.2.1
 - **6 lingue:** italiano, inglese, spagnolo, portoghese, francese e tedesco, con scelta in **Impostazioni → Lingua**.
 - Più veloce alla riapertura; aggiornamenti automatici anche per l'edizione normale.
+- Chi ha la 1.2 normale installa la 1.2.1 a mano una volta, con la chiavetta: da lì gli aggiornamenti sono
+  automatici.
 
 #### 1.2
 - App in italiano e inglese, in base alla lingua di sistema.
@@ -92,6 +94,7 @@ Molte idee arrivano dalle segnalazioni (issue) degli utenti: grazie!
 #### 1.2.1
 - **6 languages:** Italian, English, Spanish, Portuguese, French and German, selectable in **Settings → Language**.
 - Faster when reopened; automatic updates for the normal edition too.
+- If you have the normal 1.2, install 1.2.1 by hand once, with the USB stick: from then on updates are automatic.
 
 #### 1.2
 - App in Italian and English, following the system language.
