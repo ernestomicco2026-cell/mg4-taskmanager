@@ -115,8 +115,13 @@ final class Verifiche {
         String last = LogSend.lastResult(c);
         if (last.contains("non accetta") || last.contains("rifiuta")) return NO + " " + head + " · " + last;
         long pausa = Diag.sp(c).getLong("pause_until", 0) - System.currentTimeMillis();
-        return (last.contains("riuscito") || "mai".equals(last) ? SI : NO) + " " + head + " · automatico "
+        int fails = Diag.sp(c).getInt("fail_count", 0);
+        // 1.5.4: dopo un errore la ripresa è programmata (lavoro che aspetta la rete), niente blocchi
+        boolean ripresa = UpdateJobService.logRetryPending(c);
+        boolean ok = last.contains("riuscito") || "mai".equals(last) || (fails > 0 && ripresa);
+        return (ok ? SI : NO) + " " + head + " · automatico "
                 + (LogSend.autoEnabled(c) ? "acceso" : "spento") + " · ultimo tentativo " + last
+                + " · tentativi non riusciti di fila " + fails + " · ripresa " + (ripresa ? "programmata" : "non serve")
                 + (pausa > 0 ? " · in pausa ancora " + (pausa / 60000) + " min" : "");
     }
 
@@ -150,11 +155,45 @@ final class Verifiche {
                 Math.min(w / 1920f, h / 720f)) + ")";
     }
 
-    /** Tema: fonte e giorno/notte. */
+    /**
+     * Tema: 1.5.4 «verifica.tema»: valore di «mg4_tema», uiMode del sistema, tema in uso, fonte, osservatore.
+     */
     static String tema(Context c) {
         String[] src = new String[1];
         boolean day = Pal.isDay(c, src);
-        return SI + " " + (day ? "giorno" : "notte") + " da " + src[0];
+        String key = Pal.launcherKey(c);
+        boolean ui = (c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        boolean launcher = Regole.temaDalLauncher(key);
+        boolean coerente = !launcher || day == "giorno".equals(key.trim());
+        return (coerente && Pal.observerOn() ? SI : NO) + " mg4_tema «" + (key.isEmpty() ? "vuota" : key) + "» · uiMode "
+                + (ui ? "notte" : "giorno") + " · in uso " + (day ? "giorno" : "notte") + " · fonte "
+                + Pal.sourceShort(c) + " (" + src[0] + ") · osservatore " + (Pal.observerOn() ? "registrato" : "NON registrato");
+    }
+
+    /** 1.5.4, verifica.officina. */
+    static String officina(Context c) {
+        return Officina.verifica(c);
+    }
+
+    /** 1.5.4, verifica.salta: versione saltata in MG4 Store e cosa ne fa il Task Manager. */
+    static String salta(Context c) {
+        String v = Updater.skipValue(c);
+        if (v.isEmpty()) return SI + " nessuna versione saltata (mg4_salta_" + c.getPackageName() + " vuota)";
+        String last = Updater.lastSkipped;
+        return SI + " saltata la " + v + " in MG4 Store: quella e le più vecchie non si propongono"
+                + (last.isEmpty() ? "" : " · ultima scartata " + last) + " · nessun aggiornamento obbligatorio nel Task Manager";
+    }
+
+    /** 1.5.4, verifica.novita: finestra Novità una volta per versione dopo un aggiornamento. */
+    static String novita(Context c) {
+        String v = Updater.currentName(c);
+        String vista = Diag.sp(c).getString("novita_vista", "");
+        String esito = Diag.sp(c).getString("novita_esito", "");
+        int voci = MainActivity.newsFor(v).length;
+        if (!v.equals(vista)) return SI + " non ancora aperta dopo l'aggiornamento a " + v + " · " + voci + " voci pronte"
+                + (Officina.on ? " · rimandata (officina)" : "");
+        return (voci >= 2 && voci <= 5 || esito.startsWith("prima") ? SI : NO) + " " + esito;
     }
 
     /** 1.5.1: icona sul modello di MG4 Energia (riquadro 96 dp): Android trova l'icona della densità dello schermo. */
@@ -183,7 +222,10 @@ final class Verifiche {
                 + "verifica.icona: " + icona(c) + "\n"
                 + "verifica.licenza: " + licenza(c) + "\n"
                 + "verifica.tasti: " + tasti + "\n"
-                + "verifica.icone: " + icone;
+                + "verifica.icone: " + icone + "\n"
+                + "verifica.officina: " + officina(c) + "\n"
+                + "verifica.salta: " + salta(c) + "\n"
+                + "verifica.novita: " + novita(c);
     }
 
     /** All'avvio della schermata: le righe nel log di Android (MG4 Collaudo le legge da lì). */

@@ -118,6 +118,7 @@ public final class KeyHub {
 
     /** Dal flusso getevent. */
     public static void onRawKey(Context c, String device, String key, boolean down) {
+        if (Officina.on) return;   // 1.5.4: in officina il tasto resta all'auto
         String id = device + " " + key;
         if (isLearning()) {
             if (down) offerCandidate(SRC_RAW, id, key + " (" + device + ")");

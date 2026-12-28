@@ -12,6 +12,8 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         L.init(this);
+        Officina.osserva(this);   // 1.5.4: officina comune letta all'avvio e seguita dal vivo
+        Pal.osservaTema(this);    // 1.5.4: tema da MG4 Launcher («mg4_tema»), log del cambio
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
             @Override

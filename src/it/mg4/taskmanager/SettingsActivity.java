@@ -17,7 +17,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -78,6 +80,18 @@ public class SettingsActivity extends Activity {
                 themeMaybeChanged();
             }
         });
+        // 1.5.4: officina accesa o spenta da un'altra app mentre le impostazioni sono aperte
+        try {
+            officinaObs = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    if (!isFinishing() && (sec == SEC_SYSTEM || sec == SEC_KEY)) show(sec);
+                }
+            };
+            getContentResolver().registerContentObserver(android.provider.Settings.Global.getUriFor(Regole.OFFICINA_FINO), false, officinaObs);
+        } catch (Throwable e) {
+            officinaObs = null;
+        }
     }
 
     private android.database.ContentObserver themeObs;
@@ -147,7 +161,31 @@ public class SettingsActivity extends Activity {
     }
 
     private void themeMaybeChanged() {
-        if (!isFinishing() && new Pal(this).day != p.day) recreate();
+        if (isFinishing()) return;
+        if (new Pal(this).day != p.day) applyTheme();
+        else if (sec == SEC_LOOK) show(sec);   // 1.5.4: launcher comparso o sparito: riga «segue MG4 Launcher»
+    }
+
+    /** 1.5.4: nuovo tema ridisegnato sul posto (stessa sezione, stesso punto della pagina), senza lampi. */
+    private void applyTheme() {
+        long ms = Pal.msSinceKey();
+        int y = scroll != null ? scroll.getScrollY() : 0;
+        boolean lic = licenseView != null;
+        licenseView = null;
+        p = new Pal(this);
+        x = new Flows.Ctx(this, p, bg, auth);
+        p.applyWindow(this);
+        setContentView(build());
+        show(sec);
+        if (lic) showLicense();
+        final int yy = y;
+        scroll.post(new Runnable() {
+            @Override
+            public void run() {
+                scroll.scrollTo(0, yy);
+            }
+        });
+        Pal.noteTheme(this, ms);
     }
 
     @Override
@@ -159,6 +197,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (new Pal(this).day != p.day) applyTheme();   // 1.5.4: tema cambiato mentre era in pausa
         Flows.listener = new Flows.UninstallListener() {
             @Override
             public void onUninstalled(String pkg, boolean ok) {
@@ -171,6 +210,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (themeObs != null) Pal.unwatchTheme(this, themeObs);
+        if (officinaObs != null) Pal.unwatchTheme(this, officinaObs);
         bg.shutdown();
         super.onDestroy();
     }
@@ -468,8 +508,10 @@ public class SettingsActivity extends Activity {
         String src = prefs().getString("key_src", null);
         String sub = desc == null ? L.s(S.s_key_none)
                 : KeyHub.SRC_A11Y.equals(src) ? L.f(S.s_key_via_a11y, desc) : L.f(S.s_key_via_raw, desc);
+        boolean officina = Officina.attiva(this);
+        if (officina) row(g, L.s(S.off_key_note), null, p.sub);   // 1.5.4: in officina il tasto resta all'auto
         LinearLayout r = row(g, L.s(S.s_key_now), sub);
-        addRight(r, p.filled(L.s(S.b_set_key), new View.OnClickListener() {
+        if (!officina) addRight(r, p.filled(L.s(S.b_set_key), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Flows.learnKey(x, new Runnable() {
@@ -525,6 +567,12 @@ public class SettingsActivity extends Activity {
 
     private void secLook() {
         LinearLayout g = group(L.s(S.g_theme));
+        if (Pal.fromLauncher(this)) {
+            // 1.5.4, regola «Tema dal launcher»: decide MG4 Launcher; la scelta dell'app resta salvata ma si nasconde
+            row(g, L.s(S.theme_launcher), null);
+            secLookLang();
+            return;
+        }
         LinearLayout r = row(g, L.s(S.g_theme), L.s(S.s_theme_sub));
         String th = prefs().getString(Pal.THEME_PREF, "auto");
         String[] vals = {"auto", "day", "night"};
@@ -536,12 +584,16 @@ public class SettingsActivity extends Activity {
                 public void onClick(View w) {
                     prefs().edit().putString(Pal.THEME_PREF, v).apply();
                     Diag.event(SettingsActivity.this, "impostazioni: tema = " + v);
-                    recreate();
+                    if (new Pal(SettingsActivity.this).day != p.day) applyTheme();
+                    else show(sec);
                 }
             }), p.px(i == 0 ? 24 : 12));
         }
+        secLookLang();
+    }
 
-        g = group(L.s(S.g_lang));
+    private void secLookLang() {
+        LinearLayout g = group(L.s(S.g_lang));
         String chosen = L.chosen(this);
         row(g, L.s(S.g_lang), L.f(S.s_lang_auto_sub, L.name(L.resolve(""))));
         // 9 scelte su due righe: Automatica + le 8 lingue, ognuna scritta nella sua lingua
@@ -586,6 +638,7 @@ public class SettingsActivity extends Activity {
 
     private void secSystem() {
         final boolean sysEd = Updater.isSystemEdition(this);
+        secOfficina();
         LinearLayout g = group(L.s(S.g_mode));
         String mode = Diag.sp(this).getString("mode", "");
         if (SysPriv.available(this)) row(g, L.s(S.s_mode_system), L.s(S.s_mode_system_sub));
@@ -676,11 +729,95 @@ public class SettingsActivity extends Activity {
         }), p.px(24));
 
         g = group(null);
-        r = row(g, L.s(S.s_uninstall_self), L.s(S.s_uninstall_self_sub), p.warm);
+        r = row(g, L.s(S.s_uninstall_self), L.s(S.s_uninstall_self_sub), p.danger);
         addRight(r, p.danger(L.s(S.b_uninstall), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Flows.uninstallSelf(x);
+            }
+        }), p.px(24));
+    }
+
+    // ============================================================================================ Officina comune
+
+    /** Giorni scelti per l'officina (1, 3 o 7), solo per questa pagina. */
+    private int officinaGiorni = 1;
+    private android.database.ContentObserver officinaObs;
+
+    /**
+     * 1.5.4, regola «Officina comune», uguale in tutte le app MG4: riquadro «Modalità officina (tutte le app MG4)».
+     * Spenta: spiegazione, 1 / 3 / 7 giorni e «Attiva» (con conferma). Attiva: «Attiva fino al … alle …» e «Termina».
+     * Senza permesso di scrivere la chiave: solo lo stato e «Apri MG4 Store», mai un errore in rosso.
+     */
+    private void secOfficina() {
+        LinearLayout g = group(L.s(S.off_title));
+        final boolean scrive = Officina.puoScrivere(this);
+        if (!scrive) Diag.daily(this, "officina_noperm",
+                "officina.comando: permesso di scrivere assente (edizione normale) · mostrati solo stato e «Apri MG4 Store»");
+        if (Officina.attiva(this)) {
+            long fine = Officina.fine(this);
+            Date dd = new Date(fine);
+            String giorno = new SimpleDateFormat("EEE d MMM", L.locale()).format(dd);
+            String ora = new SimpleDateFormat("HH:mm", L.locale()).format(dd);
+            LinearLayout r = row(g, L.f(S.off_until, giorno, ora), L.s(S.off_sub));
+            if (scrive) {
+                addRight(r, p.plain(L.s(S.off_end), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Officina.termina(SettingsActivity.this);
+                        show(sec);
+                    }
+                }), p.px(24));
+            } else {
+                addStoreButton(r);
+            }
+            return;
+        }
+        LinearLayout r = row(g, L.s(S.off_off), L.s(S.off_sub));
+        if (!scrive) {
+            addStoreButton(r);
+            return;
+        }
+        r = row(g, "", null);   // seconda riga: 1 / 3 / 7 giorni affiancati e «Attiva»
+        int[] gg = {1, 3, 7};
+        int[] names = {S.off_1d, S.off_3d, S.off_7d};
+        for (int i = 0; i < gg.length; i++) {
+            final int n = gg[i];
+            addRight(r, p.choice(L.s(names[i]), n == officinaGiorni, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    officinaGiorni = n;
+                    show(sec);
+                }
+            }), p.px(i == 0 ? 24 : 12));
+        }
+        addRight(r, p.filled(L.s(S.off_on), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final int n = officinaGiorni;
+                long fine = Regole.officinaFineDopo(System.currentTimeMillis(), n);
+                Date dd = new Date(fine);
+                String quando = L.f(S.off_until_short, new SimpleDateFormat("EEE d MMM", L.locale()).format(dd),
+                        new SimpleDateFormat("HH:mm", L.locale()).format(dd));
+                String body = quando + "\n\n•  " + L.s(S.off_c1) + "\n•  " + L.s(S.off_c2) + "\n•  " + L.s(S.off_c3)
+                        + "\n•  " + L.s(S.off_c4);
+                Dlg.ask(SettingsActivity.this, p, L.s(S.off_confirm_title), body, L.s(S.off_on), false, new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!Officina.accendi(SettingsActivity.this, n)) toast(L.s(S.off_cant));
+                        show(sec);
+                    }
+                }, L.s(S.b_cancel), null);
+            }
+        }), p.px(24));
+    }
+
+    private void addStoreButton(LinearLayout r) {
+        addRight(r, p.plain(L.s(S.off_open_store), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Diag.event(SettingsActivity.this, "officina.comando: senza permesso di scrivere · apro MG4 Store");
+                if (!Officina.apriStore(SettingsActivity.this)) toast(L.s(S.off_no_store));
             }
         }), p.px(24));
     }

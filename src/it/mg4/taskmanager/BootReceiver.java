@@ -13,12 +13,14 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
-        if (KeyMonitorService.needed(c)) {
+        Officina.applica(c, "accensione");   // 1.5.4: scadenza passata a auto spenta, allarme riprogrammato
+        if (KeyMonitorService.needed(c) && !Officina.on) {
             try {
                 KeyMonitorService.start(c);
             } catch (Exception ignored) {
             }
         }
         UpdateJobService.schedule(c);
+        LogSend.maybeAuto(c);   // 1.5.4: le righe rimaste da inviare partono anche senza nuovi eventi
     }
 }

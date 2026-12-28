@@ -112,6 +112,10 @@ final class Flows {
     // ============================================================================================ aggiornamenti
 
     static void checkUpdates(final Ctx x, final boolean manual) {
+        if (Officina.attiva(x.a)) {   // 1.5.4: in officina gli aggiornamenti sono fermi per tutte le app MG4
+            if (manual) x.toast(L.s(S.up_officina));
+            return;
+        }
         if (manual) x.toast(L.s(S.up_checking));
         x.bg.execute(new Runnable() {
             @Override
@@ -123,6 +127,7 @@ final class Flows {
                         public void run() {
                             if (x.gone()) return;
                             if (r != null) offerUpdate(x, r);
+                            else if (manual && !Updater.lastSkipped.isEmpty()) x.toast(L.f(S.up_skipped, Updater.lastSkipped));
                             else if (manual) x.toast(L.f(S.up_latest, Updater.currentName(x.a)));
                         }
                     });
@@ -143,6 +148,7 @@ final class Flows {
      * chiede l'ok con il peso dell'APK e la frase sui pochi MB (anche per gli aggiornamenti obbligatori).
      */
     static void offerUpdate(final Ctx x, final Updater.Release r) {
+        if (Officina.attiva(x.a)) return;   // 1.5.4: nessuna finestra durante l'officina
         if (Updater.pending(x.a) != null) {
             installDownloaded(x, r);
             return;
@@ -179,6 +185,10 @@ final class Flows {
 
     /** Aggiornamento già scaricato in background: installa subito. */
     static void installDownloaded(final Ctx x, final Updater.Release r) {
+        if (Officina.attiva(x.a)) {   // 1.5.4: niente installazioni durante l'officina
+            x.toast(L.s(S.up_officina));
+            return;
+        }
         final Dlg dlg = Dlg.info(x.a, x.p, L.f(S.up_updating, r.tag), L.s(S.up_installing), L.s(S.b_close));
         x.bg.execute(new Runnable() {
             @Override
@@ -353,6 +363,10 @@ final class Flows {
     // ============================================================================================ tasto al volante
 
     static void learnKey(final Ctx x, final Runnable after) {
+        if (Officina.attiva(x.a)) {   // 1.5.4: in officina il tasto resta all'auto
+            x.toast(L.s(S.off_key_note));
+            return;
+        }
         final Dlg wait = Dlg.ask(x.a, x.p, L.s(S.k_set_title), L.s(S.k_preparing), null, false, null, L.s(S.b_cancel), new Runnable() {
             @Override
             public void run() {
@@ -414,6 +428,7 @@ final class Flows {
     static void ensureKeyListeners(final Ctx x) {
         final Context c = x.a.getApplicationContext();
         String src = Adb.prefs(c).getString("key_src", null);
+        if (Officina.on) return;   // 1.5.4: in officina niente ascolto del tasto
         if (KeyHub.SRC_RAW.equals(src)) {
             KeyMonitorService.start(c);
         } else if (KeyHub.SRC_A11Y.equals(src) && !KeyService.running) {

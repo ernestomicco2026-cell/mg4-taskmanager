@@ -1,6 +1,6 @@
 # MG4 Task Manager
 
-<p align="center"><img src="docs/hero-1.5.3.png" alt="MG4 Task Manager per SWI68, SWI69, SWI132 e SWI133, tema notte e giorno (simulazione) · MG4 Task Manager for SWI68, SWI69, SWI132 and SWI133, night and day theme (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/hero-1.5.4.png" alt="MG4 Task Manager per SWI68, SWI69, SWI132 e SWI133, tema notte e giorno (simulazione) · MG4 Task Manager for SWI68, SWI69, SWI132 and SWI133, night and day theme (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Task manager per l'infotainment MG4: vedi le app aperte e le chiudi davvero</b><br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4-TaskManager-system-1.5.3.apk"><img alt="Scarica / Download 1.5.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4-TaskManager-system-1.5.4.apk"><img alt="Scarica / Download 1.5.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.5.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -31,22 +31,28 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/principale-1.5.3-notte.png" alt="Le app aperte" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/principale-1.5.4-notte.png" alt="Le app aperte" width="100%"><br>
 <sub><b>Le app aperte, con Chiudi e Chiudi tutto</b> · <i>Open apps, with Close and Close all</i></sub></td>
-<td width="50%" valign="top"><img src="docs/impostazioni-app-1.5.3-giorno.png" alt="Impostazioni, App" width="100%"><br>
-<sub><b>Quali app vedere e chiudere</b> · <i>Which apps to show and close</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-sistema-officina-1.5.4-giorno.png" alt="Impostazioni, Sistema, officina attiva" width="100%"><br>
+<sub><b>Modalità officina per tutte le app MG4</b> · <i>Workshop mode for all MG4 apps</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/impostazioni-tasto-1.5.3-notte.png" alt="Impostazioni, Tasto al volante" width="100%"><br>
-<sub><b>Tasto al volante</b> · <i>Steering-wheel button</i></sub></td>
-<td width="50%" valign="top"><img src="docs/impostazioni-disinstalla-1.5.3-giorno.png" alt="Impostazioni, Disinstalla app" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/officina-conferma-1.5.4-notte.png" alt="Conferma della modalità officina" width="100%"><br>
+<sub><b>Conferma prima di attivare l'officina</b> · <i>Confirmation before turning on workshop mode</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-tasto-officina-1.5.4-giorno.png" alt="Impostazioni, Tasto al volante in officina" width="100%"><br>
+<sub><b>In officina il tasto al volante resta all'auto</b> · <i>In workshop mode the button stays with the car</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-aspetto-1.5.4-notte.png" alt="Impostazioni, Aspetto e lingua" width="100%"><br>
+<sub><b>Il tema segue MG4 Launcher</b> · <i>The theme follows MG4 Launcher</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-disinstalla-1.5.4-giorno.png" alt="Impostazioni, Disinstalla app" width="100%"><br>
 <sub><b>Disinstalla le app installate da te</b> · <i>Uninstall the apps you installed</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/impostazioni-aspetto-1.5.3-notte.png" alt="Impostazioni, Aspetto e lingua" width="100%"><br>
-<sub><b>Tema e 8 lingue</b> · <i>Theme and 8 languages</i></sub></td>
-<td width="50%" valign="top"><img src="docs/impostazioni-sistema-fondo-1.5.3-giorno.png" alt="Impostazioni, Sistema" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/impostazioni-sistema-fondo-1.5.4-notte.png" alt="Impostazioni, Sistema" width="100%"><br>
 <sub><b>Licenza e Disinstalla Task Manager</b> · <i>License and Uninstall Task Manager</i></sub></td>
+<td width="50%" valign="top"><img src="docs/novita-1.5.4-giorno.png" alt="Finestra Novità" width="100%"><br>
+<sub><b>Novità dopo un aggiornamento</b> · <i>What's new after an update</i></sub></td>
 </tr>
 </table>
 
@@ -60,8 +66,8 @@ Ci sono **due edizioni: installane una sola** · There are **two editions: insta
 
 | Edizione · Edition | File | Per chi · For whom |
 |---|---|---|
-| **Di sistema (consigliata)** · **System (recommended)** | [`MG4-TaskManager-system-1.5.3.apk`](releases/MG4-TaskManager-system-1.5.3.apk) | chiusura istantanea e lista completa, nessun permesso da attivare · instant closing and full list, no permissions to enable |
-| Normale · Normal | [`MG4-TaskManager-1.5.3.apk`](releases/MG4-TaskManager-1.5.3.apk) | app senza privilegi: chiusura istantanea solo con ADB attivo · no privileges: instant closing only with ADB on |
+| **Di sistema (consigliata)** · **System (recommended)** | [`MG4-TaskManager-system-1.5.4.apk`](releases/MG4-TaskManager-system-1.5.4.apk) | chiusura istantanea e lista completa, nessun permesso da attivare · instant closing and full list, no permissions to enable |
+| Normale · Normal | [`MG4-TaskManager-1.5.4.apk`](releases/MG4-TaskManager-1.5.4.apk) | app senza privilegi: chiusura istantanea solo con ADB attivo · no privileges: instant closing only with ADB on |
 
 **SWI68 R67, R71, R73:** MG ha bloccato i menu di Android, quindi installa l'edizione di sistema, che si attiva da
 sola · the Android menus are locked, so install the system edition, which sets itself up.
@@ -89,7 +95,10 @@ insieme. Si apre dall'icona nel launcher o con un tasto al volante.
 - Esclude e nasconde le app di sistema (attivo di serie); altre app si escludono da «Chiudi tutto» dalle Impostazioni
   o tenendole premute.
 - **Tasto al volante** a scelta, anche «solo con pressione lunga».
-- Colori e tema giorno/notte del launcher MG4; icone delle app MG4 chiare o scure secondo il tema.
+- Colori del launcher MG4; il tema giorno/notte segue MG4 Launcher nello stesso momento (senza launcher, quello
+  dell'auto o la tua scelta); icone delle app MG4 chiare o scure secondo il tema.
+- **Modalità officina comune** per tutte le app MG4, da Impostazioni → Sistema: in officina il tasto al volante torna
+  all'auto e gli aggiornamenti si fermano fino alla fine.
 - **8 lingue:** italiano, inglese, spagnolo, tedesco, francese, portoghese, polacco e turco. Segue la lingua
   dell'auto; si cambia in **Impostazioni → Aspetto e lingua**.
 
@@ -98,8 +107,8 @@ insieme. Si apre dall'icona nel launcher o con un tasto al volante.
 | **App** | app di sistema, ordine della lista, cosa mostrare, app escluse da «Chiudi tutto» |
 | **Tasto al volante** | imposta o togli il tasto, «solo pressione lunga» |
 | **Disinstalla app** | tutte le app installate da te |
-| **Aspetto e lingua** | tema automatico, giorno o notte; lingua |
-| **Sistema** | modalità ed edizione, accessibilità, aggiornamenti, log, licenza, «Disinstalla Task Manager» |
+| **Aspetto e lingua** | tema automatico, giorno o notte (con MG4 Launcher: «Il tema segue MG4 Launcher»); lingua |
+| **Sistema** | modalità officina (tutte le app MG4), modalità ed edizione, accessibilità, aggiornamenti, log, licenza, «Disinstalla Task Manager» |
 
 L'app sceglie da sola come lavorare: **Sistema** (edizione di sistema), **Completa** (edizione normale con ADB) o
 **Base** (edizione normale senza ADB: vede le app aperte da questa accensione e le chiude con «Forza interruzione»,
@@ -127,7 +136,7 @@ scarica e lo tiene aggiornato. Repository dello Store:
 #### Con adb da computer
 
 ```bash
-adb install -r -f MG4-TaskManager-system-1.5.3.apk
+adb install -r -f MG4-TaskManager-system-1.5.4.apk
 ```
 
 L'edizione di sistema ha permessi ampi (chiude a forza le app, legge i processi): scaricala solo da questo
@@ -143,7 +152,8 @@ quando non è aperta:
 - **con la connessione dati dell'auto** non scarica niente da sola: ti dice quanto pesa l'aggiornamento e lo scarica
   solo se confermi. Se rifiuti, aspetta il primo Wi-Fi.
 
-Prima di installare controlla che il file sia proprio quello pubblicato. In **Impostazioni → Sistema** puoi spegnere
+Prima di installare controlla che il file sia proprio quello pubblicato. Una versione saltata in MG4 Store non viene
+proposta; durante la modalità officina gli aggiornamenti aspettano la fine. In **Impostazioni → Sistema** puoi spegnere
 il controllo o premere «Controlla ora».
 
 ### Togliere il Task Manager
@@ -168,22 +178,21 @@ stella al repository o una segnalazione. Grazie!
 
 ### Versioni
 
-#### 1.5.3
-
-La 1.5.1 e la 1.5.2 non sono mai uscite: la 1.5.3 le contiene tutte e due.
+#### 1.5.4
 
 **Novità**
-- Nuova icona nello stile delle altre app MG4, chiara col tema giorno e scura col tema notte.
-- X e ingranaggio uguali in tutte le app MG4: tasti grandi in alto a destra, X tonda nelle impostazioni.
-- Le icone delle app MG4 nella lista sono chiare o scure secondo il tema e cambiano subito col tema.
-- Nuova voce **Licenza** in Impostazioni → Sistema, con il testo completo leggibile anche senza internet.
+- **Modalità officina comune:** in Impostazioni → Sistema un solo comando la accende per 1, 3 o 7 giorni e la spegne
+  per tutte le app MG4 (serve l'edizione di sistema; con l'edizione normale c'è «Apri MG4 Store»). In officina il
+  Task Manager lascia il tasto al volante all'auto e non propone aggiornamenti; alla fine riprende da solo com'era.
+- **Tema dal launcher:** se c'è MG4 Launcher, il Task Manager passa da giorno a notte nello stesso momento, senza
+  riaprirsi. In Aspetto e lingua compare «Il tema segue MG4 Launcher»; la scelta che avevi fatto resta salvata.
+- Finestra «Novità» al centro dopo un aggiornamento, una volta per versione.
 
 **Correzioni**
-- Le app 360 (MG4 Vista e le altre che sostituiscono la telecamera) non si chiudono più, nemmeno con «Chiudi tutto»:
-  in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in sottofondo (Clima, Radio,
-  ADB, Voice, Store, Games).
-- Aggiornamenti più sicuri: se il file scaricato non è quello pubblicato, l'app lo scarta.
-- I log ora partono davvero; se l'invio non riesce, l'app riprova dopo 10 minuti.
+- Invio dei log: dopo un errore di rete riprende da solo, anche dopo aver spento l'auto, e un orologio dell'auto
+  sbagliato non lo blocca più. Se continua a non riuscire resta una sola riga al giorno.
+- Una versione saltata in MG4 Store non viene più proposta né installata da sola; la successiva sì.
+- «Disinstalla» in rosso, come in tutte le app MG4.
 
 Versioni precedenti: [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -208,7 +217,10 @@ once. It opens from the launcher icon or with a steering-wheel button.
 - Excludes and hides system apps (on by default); other apps can be excluded from "Close all" in Settings or by
   long-pressing them.
 - **Steering-wheel button** of your choice, also "long-press only".
-- Colours and day/night theme of the MG4 launcher; MG4 app icons light or dark according to the theme.
+- Colours of the MG4 launcher; the day/night theme follows MG4 Launcher at the same moment (without the launcher, the
+  car's theme or your choice); MG4 app icons light or dark according to the theme.
+- **Shared workshop mode** for all MG4 apps, from Settings → System: in workshop mode the steering-wheel button goes
+  back to the car and updates stop until it ends.
 - **8 languages:** Italian, English, Spanish, German, French, Portuguese, Polish and Turkish. It follows the car's
   language; change it in **Settings → Look and language**.
 
@@ -217,8 +229,8 @@ once. It opens from the launcher icon or with a steering-wheel button.
 | **Apps** | system apps, list order, what to show, apps excluded from "Close all" |
 | **Steering-wheel button** | set or remove the button, "long-press only" |
 | **Uninstall apps** | all the apps you installed |
-| **Look and language** | automatic, day or night theme; language |
-| **System** | mode and edition, accessibility, updates, logs, license, "Uninstall Task Manager" |
+| **Look and language** | automatic, day or night theme (with MG4 Launcher: "The theme follows MG4 Launcher"); language |
+| **System** | workshop mode (all MG4 apps), mode and edition, accessibility, updates, logs, license, "Uninstall Task Manager" |
 
 The app picks how to work by itself: **System** (system edition), **Full** (normal edition with ADB) or **Basic**
 (normal edition without ADB: it sees the apps opened since power-on and closes them with "Force stop", after you
@@ -245,7 +257,7 @@ downloads it and keeps it up to date. Store repository:
 #### With adb from a computer
 
 ```bash
-adb install -r -f MG4-TaskManager-system-1.5.3.apk
+adb install -r -f MG4-TaskManager-system-1.5.4.apk
 ```
 
 The system edition has broad permissions (force-stops apps, reads processes): download it only from this repository
@@ -261,7 +273,8 @@ even when it isn't open:
 - **on the car's data connection** it downloads nothing by itself: it tells you how big the update is and downloads
   it only if you confirm. If you say no, it waits for the first Wi-Fi.
 
-Before installing it checks that the file is exactly the published one. In **Settings → System** you can turn the
+Before installing it checks that the file is exactly the published one. A version skipped in MG4 Store isn't offered;
+during workshop mode updates wait until it ends. In **Settings → System** you can turn the
 check off or tap "Check now".
 
 ### Removing Task Manager
@@ -286,22 +299,21 @@ A star on the repository or a bug report are worth a lot too. Thank you!
 
 ### Changelog
 
-#### 1.5.3
-
-1.5.1 and 1.5.2 were never released: 1.5.3 contains both of them.
+#### 1.5.4
 
 **New**
-- New icon in the style of the other MG4 apps, light with the day theme and dark with the night theme.
-- X and gear the same in every MG4 app: large buttons at the top right, round X in Settings.
-- MG4 app icons in the list are light or dark according to the theme and change as soon as the theme does.
-- New **License** item in Settings → System, with the full text readable even offline.
+- **Shared workshop mode:** in Settings → System one control turns it on for 1, 3 or 7 days and off for all MG4
+  apps (needs the system edition; the normal edition shows "Open MG4 Store"). In workshop mode Task Manager leaves the
+  steering-wheel button to the car and doesn't offer updates; when it ends it goes back as it was by itself.
+- **Theme from the launcher:** with MG4 Launcher installed, Task Manager switches between day and night at the same
+  moment, without reopening. Look and language shows "The theme follows MG4 Launcher"; your own choice stays saved.
+- "What's new" window in the middle after an update, once per version.
 
 **Fixes**
-- 360 apps (MG4 Vista and the others that replace the camera) are no longer closed, not even with "Close all": the
-  camera always opens in reverse. MG4 apps that work in the background (Clima, Radio, ADB, Voice, Store, Games) are
-  protected too.
-- Safer updates: if the downloaded file isn't the published one, the app discards it.
-- Logs are now actually sent; if sending fails, the app tries again after 10 minutes.
+- Log sending: after a network error it resumes by itself, even after the car has been switched off, and a wrong car
+  clock no longer blocks it. If it keeps failing there's only one line per day.
+- A version skipped in MG4 Store is no longer offered or installed by itself; the next one is.
+- "Uninstall" in red, as in every MG4 app.
 
 Earlier versions: [`CHANGELOG.md`](CHANGELOG.md).
 

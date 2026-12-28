@@ -39,6 +39,7 @@ jobs:
         run: |
           python3 tools/controlla-testi.py
           python3 tools/controlla-licenza.py
+          python3 tools/prove-logica.py
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-28/android.jar"
           export D8="$ANDROID_HOME/build-tools/34.0.0/d8"
           export KEYSTORE=prova.keystore KEYSTORE_PASS=taskmanager

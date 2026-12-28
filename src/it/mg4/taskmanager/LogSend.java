@@ -68,8 +68,14 @@ final class LogSend {
         if (!autoEnabled(app) || !configured() || busy || !Diag.unsent(app)) return;
         SharedPreferences p = Diag.sp(app);
         long now = System.currentTimeMillis();
-        if (now < p.getLong("pause_until", 0)) return;
-        long wait = p.getLong("last_auto", 0) + EVERY_MS - now;
+        long pausa = p.getLong("pause_until", 0);
+        if (Regole.inPausa(pausa, now)) return;
+        if (pausa > now) {   // 1.5.4: pausa «oltre domani» = orologio dell'auto tornato indietro: non vale
+            p.edit().remove("pause_until").apply();
+            Diag.eventQuiet(app, "log.invio: pausa non valida tolta (orologio dell'auto cambiato)");
+        }
+        // 1.5.4: un ultimo invio «nel futuro» (orologio tornato indietro) non blocca più l'invio per giorni
+        long wait = Regole.attesaInvio(p.getLong("last_auto", 0), now, EVERY_MS);
         if (wait <= 0) {
             p.edit().putLong("last_auto", now).apply();
             send(app, "auto", null);
@@ -100,6 +106,25 @@ final class LogSend {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                try {
+                    body();
+                } catch (Throwable e) {   // 1.5.4: qualunque errore non lascia l'invio bloccato su «già in corso»
+                    synchronized (LogSend.class) {
+                        busy = false;
+                    }
+                    Diag.daily(app, "log_fail", "log.invio: errore interno (" + e.getClass().getSimpleName() + ")");
+                    if ("auto".equals(why)) UpdateJobService.scheduleLogRetry(app);
+                    final String m = e.getClass().getSimpleName();
+                    if (done != null) main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            done.done(false, m);
+                        }
+                    });
+                }
+            }
+
+            private void body() {
                 boolean ok = false;
                 String res;
                 if (!configured()) {
@@ -137,20 +162,32 @@ final class LogSend {
                 String stamp = new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date());
                 Diag.sp(app).edit().putString("last_send", stamp + " " + res).apply();
                 if (ok) Diag.sp(app).edit().putString("last_ok", stamp).apply();   // 1.5.3: per verifica.log
-                if (ok) Diag.eventQuiet(app, "log.invio: riuscito (" + why + ")");
-                else Diag.daily(app, "log_" + res.hashCode(), "log.invio: " + res + " (" + why + ")");
+                if (ok) {
+                    Diag.eventQuiet(app, "log.invio: riuscito (" + why + ")"
+                            + (Diag.sp(app).getInt("fail_count", 0) > 0 ? " dopo " + Diag.sp(app).getInt("fail_count", 0) + " tentativi non riusciti" : ""));
+                    Diag.sp(app).edit().putInt("fail_count", 0).apply();
+                } else {
+                    // 1.5.4: una sola riga al giorno se continua a fallire, qualunque sia il motivo
+                    int n = Diag.sp(app).getInt("fail_count", 0) + 1;
+                    Diag.sp(app).edit().putInt("fail_count", n).apply();
+                    Diag.daily(app, "log_fail", "log.invio: " + res + " (" + why + ") · si riprova da solo");
+                }
                 synchronized (LogSend.class) {
                     busy = false;
                 }
                 // 1.5.1: un invio automatico non riuscito (rete non ancora pronta all'accensione, ponte occupato) si
                 // riprova da solo dopo 10 minuti; prima si aspettava il prossimo evento. maybeAuto rispetta la pausa
                 // di un giorno se il ponte ha rifiutato il percorso.
-                if (!ok && "auto".equals(why)) main.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        maybeAuto(app);
-                    }
-                });
+                if (!ok && "auto".equals(why)) {
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            maybeAuto(app);
+                        }
+                    });
+                    // 1.5.4: ripresa anche se il processo si chiude (auto spenta): lavoro che aspetta la rete
+                    UpdateJobService.scheduleLogRetry(app);
+                }
                 final boolean fok = ok;
                 final String fres = res;
                 if (done != null) main.post(new Runnable() {

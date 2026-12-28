@@ -170,10 +170,11 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         L.init(this);
-        if (!L.code().equals(langAtCreate) || new Pal(this).day != dayAtCreate) {
-            recreate();   // lingua o tema cambiati (impostazioni o launcher)
+        if (!L.code().equals(langAtCreate)) {
+            recreate();   // lingua cambiata nelle impostazioni
             return;
         }
+        if (new Pal(this).day != dayAtCreate) applyTheme();   // 1.5.4: tema cambiato, ridisegno sul posto
         visible = true;
         Flows.listener = new Flows.UninstallListener() {
             @Override
@@ -183,6 +184,7 @@ public class MainActivity extends Activity {
             }
         };
         refresh();
+        if (maybeNews()) return;   // 1.5.4: la finestra Novità non si somma a quella di un aggiornamento
         Updater.Release pend = Updater.pending(this);
         if (pend != null && !Adb.prefs(this).getString("pending_offered", "").equals(pend.tag)) {
             Adb.prefs(this).edit().putString("pending_offered", pend.tag).apply();
@@ -216,7 +218,60 @@ public class MainActivity extends Activity {
     private android.database.ContentObserver themeObs;
 
     private void themeMaybeChanged() {
-        if (!isFinishing() && new Pal(this).day != dayAtCreate) recreate();
+        if (!isFinishing() && new Pal(this).day != dayAtCreate) applyTheme();
+    }
+
+    /**
+     * 1.5.4, regola «Tema dal launcher»: nuovo tema ridisegnato sul posto, senza riaprire la schermata (niente lampi
+     * bianchi o neri). La riga tema.cambio dice quanti ms dopo il cambio della chiave «mg4_tema».
+     */
+    private void applyTheme() {
+        long ms = Pal.msSinceKey();
+        p = new Pal(this);
+        dayAtCreate = p.day;
+        x = new Flows.Ctx(this, p, bg, auth);
+        p.applyWindow(this);
+        subtitles.clear();
+        setContentView(buildUi());
+        render();
+        Pal.noteTheme(this, ms);
+    }
+
+    /** Elenco delle novità per versione (2-5 voci, testi brevi in tools/i18n.py). Vuoto = nessuna finestra. */
+    static int[] newsFor(String version) {
+        if ("1.5.4".equals(version)) return new int[]{S.news_154_1, S.news_154_2};
+        return new int[0];
+    }
+
+    /**
+     * 1.5.4, regola «Novità»: dopo un aggiornamento (non alla prima installazione), una volta per versione, solo
+     * quando l'utente apre il Task Manager (quindi mai sopra telecamera o chiamata) e mai in officina. true se
+     * mostrata.
+     */
+    private boolean maybeNews() {
+        String v = Updater.currentName(this);
+        android.content.SharedPreferences d = Diag.sp(this);
+        if (v.equals(d.getString("novita_vista", ""))) return false;
+        if (Officina.attiva(this)) return false;   // si mostra alla fine dell'officina
+        boolean updated;
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            updated = pi.lastUpdateTime > pi.firstInstallTime + 1000;
+        } catch (Exception e) {
+            updated = false;
+        }
+        int[] items = newsFor(v);
+        d.edit().putString("novita_vista", v).apply();
+        if (!updated || items.length == 0) {
+            d.edit().putString("novita_esito", updated ? "nessuna voce per " + v : "prima installazione di " + v + ": nessuna finestra").apply();
+            return false;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int id : items) sb.append(sb.length() > 0 ? "\n" : "").append("•  ").append(L.s(id));
+        Dlg.news(this, p, L.f(S.news_title, v), sb.toString(), L.s(S.b_ok));
+        d.edit().putString("novita_esito", "mostrata per " + v + " (" + items.length + " voci)").apply();
+        Diag.event(this, "novita: finestra mostrata per " + v + " (" + items.length + " voci)");
+        return true;
     }
 
     /**
@@ -517,7 +572,7 @@ public class MainActivity extends Activity {
                 del.setContentDescription(L.s(S.c_uninstall_descr));
                 btns.addView(del);
             }
-            TextView close = p.danger(L.s(S.b_close), new View.OnClickListener() {
+            TextView close = p.warmPill(L.s(S.b_close), new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     List<String> one = new ArrayList<String>();

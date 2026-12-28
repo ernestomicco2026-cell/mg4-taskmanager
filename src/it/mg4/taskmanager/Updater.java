@@ -96,11 +96,37 @@ public final class Updater {
         return System.currentTimeMillis() - last > AUTO_INTERVAL_MS;
     }
 
-    /** Ultima release, oppure null se non ce n'è una più nuova di quella installata. */
+    /** 1.5.4: chiave comune di MG4 Store con la versione saltata dall'utente. */
+    static final String SALTA = "mg4_salta_";
+    /** Ultima versione trovata ma saltata (per il messaggio del controllo a mano), "" se nessuna. */
+    static volatile String lastSkipped = "";
+
+    /** Versione saltata in MG4 Store per il Task Manager ("" se nessuna o non leggibile). */
+    static String skipValue(Context c) {
+        try {
+            String v = android.provider.Settings.Global.getString(c.getContentResolver(), SALTA + c.getPackageName());
+            return v == null ? "" : v.trim();
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
+    /**
+     * Ultima release, oppure null se non ce n'è una più nuova di quella installata. 1.5.4: null anche se l'utente
+     * l'ha saltata in MG4 Store (Settings.Global «mg4_salta_it.mg4.taskmanager»); la successiva torna a valere.
+     * Il Task Manager non ha aggiornamenti obbligatori.
+     */
     public static Release checkNewer(Context c) throws IOException {
         Adb.prefs(c).edit().putLong("update_last_check", System.currentTimeMillis()).apply();
+        lastSkipped = "";
         Release r = fetchLatest(isSystemEdition(c));
         if (r == null || r.apkUrl == null || r.code <= currentCode(c)) return null;
+        String skip = skipValue(c);
+        if (Regole.saltata(skip, r.tag, false)) {
+            lastSkipped = r.tag;
+            Diag.daily(c, "salta_" + r.tag, "aggiornamento.salta: " + r.tag + " saltata in MG4 Store (" + skip + ") · non proposta");
+            return null;
+        }
         return r;
     }
 
@@ -317,6 +343,13 @@ public final class Updater {
         long code = p.getLong("pending_code", 0);
         File f = downloadedFile(c);
         if (code <= currentCode(c) || f == null || !f.exists()) return null;
+        // 1.5.4: versione saltata in MG4 Store dopo lo scaricamento: non si propone né si installa
+        String tagPend = p.getString("pending_tag", "");
+        if (Regole.saltata(skipValue(c), tagPend, false)) {
+            f.delete();
+            Diag.event(c, "aggiornamento.salta: " + tagPend + " saltata in MG4 Store · file in attesa cancellato");
+            return null;
+        }
         // 1.5.2: il file aspetta in una cartella leggibile da altre app: prima di offrirlo si ricontrolla l'impronta
         String sha = p.getString("pending_sha256", "");
         if (!sha.isEmpty()) {

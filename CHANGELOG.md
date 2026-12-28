@@ -4,6 +4,23 @@
 
 ## Italiano
 
+#### 1.5.3
+
+La 1.5.1 e la 1.5.2 non sono mai uscite: la 1.5.3 le contiene tutte e due.
+
+**Novità**
+- Nuova icona nello stile delle altre app MG4, chiara col tema giorno e scura col tema notte.
+- X e ingranaggio uguali in tutte le app MG4: tasti grandi in alto a destra, X tonda nelle impostazioni.
+- Le icone delle app MG4 nella lista sono chiare o scure secondo il tema e cambiano subito col tema.
+- Nuova voce **Licenza** in Impostazioni → Sistema, con il testo completo leggibile anche senza internet.
+
+**Correzioni**
+- Le app 360 (MG4 Vista e le altre che sostituiscono la telecamera) non si chiudono più, nemmeno con «Chiudi tutto»:
+  in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in sottofondo (Clima, Radio,
+  ADB, Voice, Store, Games).
+- Aggiornamenti più sicuri: se il file scaricato non è quello pubblicato, l'app lo scarta.
+- I log ora partono davvero; se l'invio non riesce, l'app riprova dopo 10 minuti.
+
 #### 1.5.2 (non uscita: è dentro la 1.5.3)
 - **Le app 360 non si chiudono più:** MG4 Vista e le altre app che sostituiscono la telecamera restano aperte anche
   con «Chiudi tutto», così in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in
@@ -57,6 +74,23 @@
 Molte idee arrivano dalle segnalazioni (issue) degli utenti: grazie!
 
 ## English
+
+#### 1.5.3
+
+1.5.1 and 1.5.2 were never released: 1.5.3 contains both of them.
+
+**New**
+- New icon in the style of the other MG4 apps, light with the day theme and dark with the night theme.
+- X and gear the same in every MG4 app: large buttons at the top right, round X in Settings.
+- MG4 app icons in the list are light or dark according to the theme and change as soon as the theme does.
+- New **License** item in Settings → System, with the full text readable even offline.
+
+**Fixes**
+- 360 apps (MG4 Vista and the others that replace the camera) are no longer closed, not even with "Close all": the
+  camera always opens in reverse. MG4 apps that work in the background (Clima, Radio, ADB, Voice, Store, Games) are
+  protected too.
+- Safer updates: if the downloaded file isn't the published one, the app discards it.
+- Logs are now actually sent; if sending fails, the app tries again after 10 minutes.
 
 #### 1.5.2 (never released: included in 1.5.3)
 - **360 apps are never closed:** MG4 Vista and the other apps that replace the camera stay open even with

@@ -63,6 +63,38 @@ public class KeyService extends AccessibilityService {
     protected void onServiceConnected() {
         running = true;
         instance = this;
+        // 1.5.4: se l'officina comune è attiva, il tasto al volante resta all'auto fin dall'inizio
+        Officina.applica(this, "servizio di accessibilità");
+    }
+
+    /** Filtro dei tasti acceso adesso (per verifica.officina). */
+    static volatile boolean keyFilter = true;
+
+    static boolean keyFilterOn() {
+        return keyFilter;
+    }
+
+    /**
+     * 1.5.4, officina comune: accende o spegne il filtro dei tasti (flagRequestFilterKeyEvents). Spento, Android non
+     * passa più i tasti al servizio: nessun tasto trattenuto. true se il servizio c'è e il flag è stato scritto.
+     */
+    static boolean setKeyFilter(boolean on) {
+        KeyService s = instance;
+        if (s == null) {
+            keyFilter = on;
+            return false;
+        }
+        try {
+            android.accessibilityservice.AccessibilityServiceInfo info = s.getServiceInfo();
+            if (info == null) return false;
+            int f = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+            info.flags = on ? (info.flags | f) : (info.flags & ~f);
+            s.setServiceInfo(info);
+            keyFilter = on;
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     @Override
@@ -74,6 +106,7 @@ public class KeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        if (Officina.on) return false;   // 1.5.4: in officina il tasto non si trattiene mai
         try {
             return KeyHub.onA11yKey(this, event);
         } catch (Exception e) {

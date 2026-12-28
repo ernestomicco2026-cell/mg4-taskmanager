@@ -36,6 +36,8 @@ final class Pal {
 
     final boolean day;
     final int bg, panel, chip, track, text, sub, glow, shadow, battery, warm, warmBg, overlay;
+    /** 1.5.4: rosso di «Disinstalla» (DANGER E5484D del launcher), uguale di giorno e di notte. */
+    final int danger = 0xFFE5484D;
     private final float scale;
     private final Context c;
     /** Fonte del tema, per il log. */
@@ -61,31 +63,57 @@ final class Pal {
 
     // ------------------------------------------------------------------------------------------------ tema
 
-    /** true = giorno. src[0] riceve la fonte (per il log). */
-    static boolean isDay(Context c, String[] src) {
-        String pref = Adb.prefs(c).getString(THEME_PREF, "auto");
-        if ("day".equals(pref)) {
-            src[0] = "scelto a mano (giorno)";
-            return true;
+    /** 1.5.4: valore di Settings.Global «mg4_tema» scritto da MG4 Launcher ("" se assente o non leggibile). */
+    static String launcherKey(Context c) {
+        try {
+            String v = Settings.Global.getString(c.getContentResolver(), Regole.TEMA_CHIAVE);
+            return v == null ? "" : v;
+        } catch (Throwable e) {
+            return "";
         }
-        if ("night".equals(pref)) {
-            src[0] = "scelto a mano (notte)";
-            return false;
-        }
-        int n = systemNight(c);
-        if (n >= 0) {
-            src[0] = (Model.saic(c) ? "UiModeManager" : SKIN_KEY) + " (" + (n == 1 ? "notte" : "giorno") + ")";
-            return n == 0;
-        }
-        boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-        src[0] = "configurazione di Android (" + (night ? "notte" : "giorno") + ")";
-        return !night;
+    }
+
+    /** 1.5.4: true se il tema lo decide MG4 Launcher (la scelta dell'app si nasconde, ma resta salvata). */
+    static boolean fromLauncher(Context c) {
+        return Regole.temaDalLauncher(launcherKey(c));
     }
 
     /**
-     * 1.5.3: avvisa quando il launcher cambia giorno/notte su SWI69/SWI132 (Settings.System SKIN_THEME_CONFIG); su
-     * SWI68/SWI133 arriva come cambio di configurazione (uiMode). null se non si può osservare: nessun errore.
+     * true = giorno. src[0] riceve la fonte (per il log). 1.5.4, regola «Tema dal launcher»: se «mg4_tema» vale
+     * «giorno» o «notte» decide MG4 Launcher; altrimenti la scelta dell'app (giorno/notte) e infine il tema del
+     * sistema (UiModeManager su SWI68/SWI133, SKIN_THEME_CONFIG su SWI69/SWI132, uiMode di Android).
+     */
+    static boolean isDay(Context c, String[] src) {
+        String key = launcherKey(c);
+        String pref = Adb.prefs(c).getString(THEME_PREF, "auto");
+        int n = Regole.temaDalLauncher(key) || "day".equals(pref) || "night".equals(pref) ? -1 : systemNight(c);
+        boolean ui = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        int[] t = Regole.tema(key, pref, n, ui);
+        boolean day = t[0] == 1;
+        String g = day ? "giorno" : "notte";
+        if (t[1] == Regole.FONTE_LAUNCHER) src[0] = "MG4 Launcher, mg4_tema (" + g + ")";
+        else if (t[1] == Regole.FONTE_APP) src[0] = "scelto a mano (" + g + ")";
+        else if (n >= 0) src[0] = (Model.saic(c) ? "UiModeManager" : SKIN_KEY) + " (" + g + ")";
+        else src[0] = "configurazione di Android (" + g + ")";
+        return day;
+    }
+
+    /** Fonte breve per il log tema.cambio: launcher, sistema o scelta dell'app. */
+    static String sourceShort(Context c) {
+        String key = launcherKey(c);
+        String pref = Adb.prefs(c).getString(THEME_PREF, "auto");
+        return Regole.nomeFonte(Regole.tema(key, pref, 0, false)[1]);
+    }
+
+    /** Ultimo cambio della chiave «mg4_tema» (uptime ms), per misurare il ritardo nel log. */
+    static volatile long keyChangedAt;
+    private static volatile boolean globalObserver;
+
+    /**
+     * 1.5.3 + 1.5.4: avvisa quando il tema cambia: «mg4_tema» di MG4 Launcher (Settings.Global) e, su SWI69/SWI132,
+     * Settings.System SKIN_THEME_CONFIG; su SWI68/SWI133 il cambio di sistema arriva come cambio di configurazione
+     * (uiMode). null se non si può osservare: nessun errore.
      */
     static android.database.ContentObserver watchTheme(Context c, final Runnable changed) {
         try {
@@ -96,10 +124,66 @@ final class Pal {
                 }
             };
             c.getContentResolver().registerContentObserver(Settings.System.getUriFor(SKIN_KEY), false, o);
+            c.getContentResolver().registerContentObserver(Settings.Global.getUriFor(Regole.TEMA_CHIAVE), false, o);
             return o;
         } catch (Throwable e) {
             return null;
         }
+    }
+
+    /**
+     * 1.5.4: osservatore di «mg4_tema» per tutta la vita del processo (da App.onCreate): segna l'ora del cambio e,
+     * se nessuna schermata è aperta a ridisegnarsi, scrive lui la riga tema.cambio.
+     */
+    static void osservaTema(final Context c) {
+        final Context app = c.getApplicationContext();
+        try {
+            final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            android.database.ContentObserver o = new android.database.ContentObserver(h) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    keyChangedAt = android.os.SystemClock.uptimeMillis();
+                    h.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            noteTheme(app, -1);   // se una schermata l'ha già scritta, qui non succede niente
+                        }
+                    }, 1500);
+                }
+            };
+            app.getContentResolver().registerContentObserver(Settings.Global.getUriFor(Regole.TEMA_CHIAVE), false, o);
+            globalObserver = true;
+        } catch (Throwable e) {
+            globalObserver = false;
+        }
+        noteTheme(app, -1);
+    }
+
+    static boolean observerOn() {
+        return globalObserver;
+    }
+
+    /**
+     * 1.5.4: riga «tema.cambio = giorno|notte · fonte … · N ms dopo il cambio della chiave», solo quando cambia
+     * (tema o fonte). ms &lt; 0 = nessuna schermata aperta (si scrive solo il tema).
+     */
+    static synchronized void noteTheme(Context c, long ms) {
+        String[] src = new String[1];
+        boolean day = isDay(c, src);
+        String now = (day ? "giorno" : "notte") + " · fonte " + sourceShort(c);
+        String before = Diag.sp(c).getString("tema_ultimo", "");
+        if (now.equals(before)) return;
+        Diag.sp(c).edit().putString("tema_ultimo", now).apply();
+        if (before.isEmpty()) return;   // prima lettura dopo l'installazione: nessun cambio da scrivere
+        boolean fromKey = keyChangedAt > 0 && android.os.SystemClock.uptimeMillis() - keyChangedAt < 10_000;
+        Diag.event(c, "tema.cambio = " + now + (fromKey && ms >= 0 ? " · " + ms + " ms dopo il cambio della chiave"
+                : fromKey ? " · nessuna schermata aperta" : ""));
+    }
+
+    /** Ms dal cambio della chiave «mg4_tema» (0 se il cambio non viene dalla chiave). */
+    static long msSinceKey() {
+        long k = keyChangedAt;
+        return k > 0 ? Math.max(0, android.os.SystemClock.uptimeMillis() - k) : 0;
     }
 
     static void unwatchTheme(Context c, android.database.ContentObserver o) {
@@ -184,6 +268,11 @@ final class Pal {
 
     /** Bottone di pericolo (Disinstalla, Chiudi tutto): fondo chip, scritta calda. */
     TextView danger(String s, View.OnClickListener l) {
+        return pill(s, chip, danger, l);   // 1.5.4: rosso, regola comune (prima arancio)
+    }
+
+    /** «Chiudi» delle schede: arancio come prima (il rosso è solo per «Disinstalla»). */
+    TextView warmPill(String s, View.OnClickListener l) {
         return pill(s, chip, warm, l);
     }
 

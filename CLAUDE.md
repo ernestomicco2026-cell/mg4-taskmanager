@@ -63,12 +63,33 @@ Due edizioni dallo stesso codice: normale (`MG4-TaskManager.apk`) e di sistema (
   `com.mg4mod.view360`) e le app MG4 con servizi di sfondo non si chiudono mai, da nessuna strada.
 - Mai togliere dall'elenco dell'accessibilità i servizi di altre app (dopo una chiusura si rimettono).
 
+## Regole comuni arrivate con la 1.5.4
+- Officina comune (`Officina.java`, regole in `Regole.java`): Settings.Global «mg4_officina_fino» (ms UTC come testo;
+  vuota, «0», non numerica o passata = spenta) e «mg4_officina_da»; meta-data «mg4.officina_comune» = 1. Letta
+  all'avvio (App), seguita con ContentObserver, all'accensione (BootReceiver) e con un allarme alla scadenza
+  (OfficinaReceiver). Comando in Impostazioni → Sistema (riquadro «Modalità officina (tutte le app MG4)», 1/3/7 giorni,
+  conferma, «Termina»); senza WRITE_SECURE_SETTINGS solo stato e «Apri MG4 Store». In officina: filtro dei tasti
+  dell'accessibilità spento (nessun tasto trattenuto), getevent fermo, niente aggiornamenti, Novità né notifiche.
+  Il Task Manager non ha mai avuto un'officina propria. Verifica `verifica.officina`.
+- Tema dal launcher: Settings.Global «mg4_tema» = giorno/notte (la scrive MG4 Launcher) vince su tutto; si segue dal
+  vivo e si ridisegna sul posto (niente recreate, niente lampi); in Aspetto e lingua la scelta si nasconde e resta
+  salvata («Il tema segue MG4 Launcher»). Log `tema.cambio`, verifica `verifica.tema`.
+- Versione saltata in MG4 Store: Settings.Global «mg4_salta_it.mg4.taskmanager»; quella e le più vecchie non si
+  propongono né si installano (verifica `verifica.salta`). Il Task Manager non ha aggiornamenti obbligatori.
+- Finestra Novità dopo un aggiornamento (`MainActivity.newsFor`, `Dlg.news`, riquadro 1000): una volta per versione,
+  solo quando l'utente apre l'app, mai in officina. Verifica `verifica.novita`.
+- Invio dei log: dopo un errore riprende da solo con un lavoro JobScheduler che aspetta la rete (`JOB_LOG`), anche
+  all'accensione e ogni 6 ore; un orologio dell'auto tornato indietro non blocca più l'attesa; una riga al giorno se
+  continua a fallire.
+- Avvio solo dopo lo sblocco: niente directBootAware né LOCKED_BOOT_COMPLETED (lo controlla `tools/prove-logica.py`).
+- Prove senza Android: `python3 tools/prove-logica.py`.
+
 ## Testi e grafica
 - Tutti i testi per l'utente solo in `tools/i18n.py`, in 8 lingue (it, en, es, de, pt, fr, tr, pl).
   `python3 tools/controlla-testi.py` deve dire «tutto a posto». Niente testi scritti nel codice.
 - Palette MG4 (`Pal.java`) e tema giorno/notte del launcher; schermo 1920×720, niente sotto la barra di sistema.
 - Impostazioni sul modello comune: App, Tasto al volante, Disinstalla app, Aspetto e lingua, Sistema; versione in
-  fondo al menu; «Disinstalla Task Manager» rosso in fondo a Sistema.
+  fondo al menu; «Disinstalla Task Manager» rosso (E5484D) in fondo a Sistema; «Chiudi» delle schede resta arancio.
 - X e ingranaggio (regola comune del 19/12, `Pal.Glyph`): nella schermata principale TASTO GRANDE, riquadro 72,
   angoli 22, fondo chip, X di MG4 Clima 54×40 e ingranaggio ic_gear del launcher 40×40 color «sub»; X a 40 dal bordo
   in alto e a destra, ingranaggio 16 a sinistra, «Aggiorna» e «Chiudi tutto» a sinistra dell'ingranaggio. Nelle
@@ -94,7 +115,7 @@ KEYSTORE=tm.keystore KEYSTORE_PASS=<password> sh build.sh
 - Escono `MG4-TaskManager.apk` e `MG4-TaskManager-system.apk` nella cartella del repository (esclusi da git).
 - Se manca la chiave dei log compila lo stesso e avvisa; con `REQUIRE_LOG_KEY=1` (Release) si ferma.
 - Controllo: `BUILD_TOOLS=<build-tools con aapt2 e apksigner> sh verify.sh v<versione>`.
-- Prove: `python3 tools/controlla-testi.py`, `python3 tools/controlla-licenza.py` (righe SPDX), screenshot Robolectric
+- Prove: `python3 tools/controlla-testi.py`, `python3 tools/controlla-licenza.py` (righe SPDX), `python3 tools/prove-logica.py`, screenshot Robolectric
   giorno e notte con `prove/screenshot/esegui.sh` (escono in `prove/screenshot/out/`).
 
 ## A ogni nuova versione

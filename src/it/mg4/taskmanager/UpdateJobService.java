@@ -28,7 +28,9 @@ public class UpdateJobService extends JobService {
     private static final int JOB_PERIODIC = 1;
     private static final int JOB_SOON = 2;
     static final int JOB_WIFI = 3;
-    private static final int NOTIF_ID = 2;
+    /** 1.5.4: ripresa dell'invio dei log dopo un errore di rete (sopravvive alla chiusura del processo). */
+    static final int JOB_LOG = 4;
+    static final int NOTIF_ID = 2;
     static final String EXTRA_DATA_OFFER = "update_data_offer";
 
     /** Programma il controllo periodico (idempotente) e uno a breve, se è passato abbastanza tempo. */
@@ -62,6 +64,29 @@ public class UpdateJobService extends JobService {
                 .build());
     }
 
+    /** 1.5.4: riprova l'invio dei log tra 10 minuti, appena c'è una rete qualsiasi. Idempotente. */
+    static void scheduleLogRetry(Context c) {
+        try {
+            JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (js == null || js.getPendingJob(JOB_LOG) != null) return;
+            js.schedule(new JobInfo.Builder(JOB_LOG, new ComponentName(c, UpdateJobService.class))
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setMinimumLatency(LogSend.EVERY_MS)
+                    .setPersisted(true)
+                    .build());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static boolean logRetryPending(Context c) {
+        try {
+            JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            return js != null && js.getPendingJob(JOB_LOG) != null;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     /** Per la verifica nel log: lavori programmati e loro rete. */
     static String jobsState(Context c) {
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
@@ -79,6 +104,11 @@ public class UpdateJobService extends JobService {
 
     @Override
     public boolean onStartJob(final JobParameters params) {
+        if (params.getJobId() == JOB_LOG) {   // 1.5.4: ripresa dell'invio dei log
+            LogSend.maybeAuto(getApplicationContext());
+            return false;
+        }
+        LogSend.maybeAuto(getApplicationContext());   // 1.5.4: righe rimaste da inviare, anche senza nuovi eventi
         final boolean wifiJob = params.getJobId() == JOB_WIFI;
         new Thread(new Runnable() {
             @Override
@@ -102,6 +132,10 @@ public class UpdateJobService extends JobService {
     static void runCheck(Context c, boolean wifiJob) throws Exception {
         L.init(c);
         if (!Updater.autoEnabled(c)) return;
+        if (Officina.attiva(c)) {   // 1.5.4: in officina niente controllo, scaricamento o installazione
+            Diag.daily(c, "upd_officina", "aggiornamento: rimandato (officina comune attiva)");
+            return;
+        }
         Updater.Release r = Updater.pending(c);
         if (r == null) {
             r = Updater.checkNewer(c);   // pochi byte: si fa con qualunque rete

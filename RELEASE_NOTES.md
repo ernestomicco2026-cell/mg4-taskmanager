@@ -1,109 +1,85 @@
 <!-- lang:it -->
 ### 🇮🇹 Italiano
 
-La 1.5.1 e la 1.5.2 non sono mai uscite: questa versione le contiene tutte e due.
-- **Le app 360 non si chiudono più:** MG4 Vista e le altre app che sostituiscono la telecamera restano aperte anche con «Chiudi tutto», così in retromarcia la telecamera si apre sempre. Protette anche le app MG4 che lavorano in sottofondo (Clima, Radio, ADB, Voice, Store, Games)
-- **Aggiornamenti più sicuri:** prima di installare, l'app controlla che il file scaricato sia proprio quello pubblicato; se non lo è, lo scarta
-- **Log:** ora partono davvero; se l'invio non riesce, l'app riprova da sola dopo 10 minuti
-- **Nuova icona** nello stile delle altre app MG4, chiara col tema giorno e scura col tema notte
-- **X e ingranaggio** uguali in tutte le app MG4: tasti grandi in alto a destra, X tonda nelle impostazioni
-- **Icone delle app MG4** nella lista chiare o scure secondo il tema, aggiornate subito quando il tema cambia
-- **Licenza:** nuova voce in Impostazioni → Sistema, con il testo completo leggibile anche senza internet
+- **Modalità officina comune:** in Impostazioni → Sistema un solo comando la accende (1, 3 o 7 giorni) e la spegne per tutte le app MG4. In officina il Task Manager lascia il tasto al volante all'auto e non propone aggiornamenti; alla fine riprende da solo
+- **Tema dal launcher:** con MG4 Launcher il tema giorno/notte cambia nello stesso momento, senza riaprire l'app
+- **Log:** dopo un errore di rete l'invio riprende da solo, anche dopo aver spento l'auto
+- **MG4 Store:** una versione saltata non viene più proposta
+- «Disinstalla» in rosso, come nelle altre app MG4
 
 ---
 
 <!-- lang:en -->
 ### 🇬🇧 English
 
-1.5.1 and 1.5.2 were never released: this version contains both of them.
-- **360 apps are never closed:** MG4 Vista and the other apps that replace the camera stay open even with "Close all", so the camera always opens in reverse. MG4 apps that work in the background (Clima, Radio, ADB, Voice, Store, Games) are protected too
-- **Safer updates:** before installing, the app checks that the downloaded file is exactly the published one; if it isn't, it is discarded
-- **Logs:** they are now actually sent; if sending fails, the app tries again by itself after 10 minutes
-- **New icon** in the style of the other MG4 apps, light with the day theme and dark with the night theme
-- **X and gear** the same in every MG4 app: large buttons at the top right, round X in Settings
-- **MG4 app icons** in the list are light or dark according to the theme and update as soon as the theme changes
-- **License:** new item in Settings → System, with the full text readable even offline
+- **Shared workshop mode:** in Settings → System one control turns it on (1, 3 or 7 days) and off for all MG4 apps. In workshop mode Task Manager leaves the steering-wheel button to the car and doesn't offer updates; when it ends it resumes by itself
+- **Theme from the launcher:** with MG4 Launcher the day/night theme changes at the same moment, without reopening the app
+- **Logs:** after a network error sending resumes by itself, even after the car has been switched off
+- **MG4 Store:** a skipped version is no longer offered
+- "Uninstall" in red, as in the other MG4 apps
 
 ---
 
 <!-- lang:es -->
 ### 🇪🇸 Español
 
-La 1.5.1 y la 1.5.2 nunca salieron: esta versión contiene las dos.
-- **Las apps 360 ya no se cierran:** MG4 Vista y las demás apps que sustituyen la cámara siguen abiertas incluso con «Cerrar todo», así la cámara siempre se abre en marcha atrás. También quedan protegidas las apps MG4 que trabajan en segundo plano (Clima, Radio, ADB, Voice, Store, Games)
-- **Actualizaciones más seguras:** antes de instalar, la app comprueba que el archivo descargado sea exactamente el publicado; si no lo es, lo descarta
-- **Registros:** ahora se envían de verdad; si el envío falla, la app lo reintenta sola a los 10 minutos
-- **Nuevo icono** con el estilo de las demás apps MG4, claro con el tema de día y oscuro con el de noche
-- **X y engranaje** iguales en todas las apps MG4: botones grandes arriba a la derecha, X redonda en los ajustes
-- **Iconos de las apps MG4** en la lista claros u oscuros según el tema, actualizados en cuanto el tema cambia
-- **Licencia:** nueva opción en Ajustes → Sistema, con el texto completo legible también sin internet
+- **Modo taller común:** en Ajustes → Sistema un solo control lo activa (1, 3 o 7 días) y lo desactiva para todas las apps MG4. En modo taller Task Manager deja el botón del volante al coche y no ofrece actualizaciones; al terminar vuelve solo a como estaba
+- **Tema desde el launcher:** con MG4 Launcher el tema día/noche cambia en el mismo momento, sin reabrir la app
+- **Registros:** tras un error de red el envío se reanuda solo, también después de apagar el coche
+- **MG4 Store:** una versión omitida ya no se ofrece
+- «Desinstalar» en rojo, como en las demás apps MG4
 
 ---
 
 <!-- lang:de -->
 ### 🇩🇪 Deutsch
 
-1.5.1 und 1.5.2 sind nie erschienen: Diese Version enthält beide.
-- **360-Apps werden nicht mehr geschlossen:** MG4 Vista und die anderen Apps, die die Kamera ersetzen, bleiben auch bei „Alle schließen“ offen, damit sich die Kamera beim Rückwärtsgang immer öffnet. Auch MG4-Apps, die im Hintergrund arbeiten (Clima, Radio, ADB, Voice, Store, Games), sind geschützt
-- **Sicherere Updates:** Vor der Installation prüft die App, ob die heruntergeladene Datei genau die veröffentlichte ist; sonst wird sie verworfen
-- **Logs:** werden jetzt wirklich gesendet; klappt das Senden nicht, versucht es die App nach 10 Minuten erneut
-- **Neues Symbol** im Stil der anderen MG4-Apps, hell im Tagdesign und dunkel im Nachtdesign
-- **X und Zahnrad** in allen MG4-Apps gleich: große Tasten oben rechts, rundes X in den Einstellungen
-- **Symbole der MG4-Apps** in der Liste hell oder dunkel je nach Design, sofort aktualisiert, wenn das Design wechselt
-- **Lizenz:** neuer Eintrag unter Einstellungen → System, mit dem vollständigen Text, auch ohne Internet lesbar
+- **Gemeinsamer Werkstattmodus:** in Einstellungen → System schaltet ein einziger Schalter ihn für alle MG4-Apps ein (1, 3 oder 7 Tage) und aus. Im Werkstattmodus überlässt Task Manager die Lenkradtaste dem Auto und bietet keine Updates an; danach ist alles von selbst wieder wie vorher
+- **Design vom Launcher:** mit MG4 Launcher wechselt das Tag-/Nacht-Design im selben Moment, ohne die App neu zu öffnen
+- **Protokolle:** nach einem Netzwerkfehler wird das Senden von selbst fortgesetzt, auch nach dem Ausschalten des Autos
+- **MG4 Store:** eine übersprungene Version wird nicht mehr angeboten
+- „Deinstallieren“ in Rot, wie in den anderen MG4-Apps
 
 ---
 
 <!-- lang:pt -->
 ### 🇵🇹 Português
 
-A 1.5.1 e a 1.5.2 nunca saíram: esta versão contém as duas.
-- **As apps 360 já não se fecham:** o MG4 Vista e as outras apps que substituem a câmara ficam abertas mesmo com «Fechar tudo», para que a câmara abra sempre em marcha-atrás. Também ficam protegidas as apps MG4 que trabalham em segundo plano (Clima, Radio, ADB, Voice, Store, Games)
-- **Atualizações mais seguras:** antes de instalar, a app verifica que o ficheiro transferido é exatamente o publicado; se não for, rejeita-o
-- **Registos:** agora são mesmo enviados; se o envio falhar, a app tenta outra vez sozinha passados 10 minutos
-- **Novo ícone** no estilo das outras apps MG4, claro com o tema de dia e escuro com o tema de noite
-- **X e roda dentada** iguais em todas as apps MG4: botões grandes em cima à direita, X redondo nas definições
-- **Ícones das apps MG4** na lista claros ou escuros conforme o tema, atualizados logo que o tema muda
-- **Licença:** nova opção em Definições → Sistema, com o texto completo legível mesmo sem internet
+- **Modo oficina comum:** em Definições → Sistema um só comando liga-o (1, 3 ou 7 dias) e desliga-o para todas as apps MG4. Em modo oficina o Task Manager deixa o botão do volante ao carro e não propõe atualizações; no fim volta sozinho ao que era
+- **Tema do launcher:** com o MG4 Launcher o tema dia/noite muda no mesmo momento, sem reabrir a app
+- **Registos:** depois de um erro de rede o envio retoma sozinho, mesmo depois de desligar o carro
+- **MG4 Store:** uma versão ignorada já não é proposta
+- «Desinstalar» a vermelho, como nas outras apps MG4
 
 ---
 
 <!-- lang:fr -->
 ### 🇫🇷 Français
 
-Les versions 1.5.1 et 1.5.2 ne sont jamais sorties : cette version contient les deux.
-- **Les apps 360 ne se ferment plus :** MG4 Vista et les autres apps qui remplacent la caméra restent ouvertes même avec « Tout fermer », pour que la caméra s'ouvre toujours en marche arrière. Les apps MG4 qui travaillent en arrière-plan (Clima, Radio, ADB, Voice, Store, Games) sont protégées aussi
-- **Mises à jour plus sûres :** avant d'installer, l'app vérifie que le fichier téléchargé est exactement celui publié ; sinon, elle le rejette
-- **Journaux :** ils partent enfin vraiment ; si l'envoi échoue, l'app réessaie toute seule au bout de 10 minutes
-- **Nouvelle icône** dans le style des autres apps MG4, claire avec le thème jour et sombre avec le thème nuit
-- **X et engrenage** identiques dans toutes les apps MG4 : grands boutons en haut à droite, X ronde dans les réglages
-- **Icônes des apps MG4** dans la liste claires ou sombres selon le thème, mises à jour dès que le thème change
-- **Licence :** nouvelle option dans Réglages → Système, avec le texte complet lisible même sans internet
+- **Mode atelier commun :** dans Réglages → Système une seule commande l'active (1, 3 ou 7 jours) et le désactive pour toutes les applis MG4. En mode atelier Task Manager laisse le bouton au volant à la voiture et ne propose pas de mises à jour ; à la fin il revient tout seul comme avant
+- **Thème du launcher :** avec MG4 Launcher le thème jour/nuit change au même moment, sans rouvrir l'appli
+- **Journaux :** après une erreur réseau l'envoi reprend tout seul, même après l'arrêt de la voiture
+- **MG4 Store :** une version ignorée n'est plus proposée
+- « Désinstaller » en rouge, comme dans les autres applis MG4
 
 ---
 
 <!-- lang:tr -->
 ### 🇹🇷 Türkçe
 
-1.5.1 ve 1.5.2 hiç yayımlanmadı: bu sürüm ikisini de içerir.
-- **360 uygulamaları artık kapanmıyor:** MG4 Vista ve kameranın yerini alan diğer uygulamalar «Tümünü kapat» ile bile açık kalır, böylece geri viteste kamera her zaman açılır. Arka planda çalışan MG4 uygulamaları (Clima, Radio, ADB, Voice, Store, Games) da korunur
-- **Daha güvenli güncellemeler:** uygulama, kurmadan önce indirilen dosyanın yayımlanan dosyanın aynısı olduğunu kontrol eder; değilse reddeder
-- **Kayıtlar:** artık gerçekten gönderiliyor; gönderim başarısız olursa uygulama 10 dakika sonra kendiliğinden yeniden dener
-- **Yeni simge**, diğer MG4 uygulamalarının tarzında: gündüz temasında açık, gece temasında koyu
-- **X ve dişli** tüm MG4 uygulamalarında aynı: sağ üstte büyük düğmeler, ayarlarda yuvarlak X
-- **MG4 uygulama simgeleri** listede temaya göre açık ya da koyu, tema değişince hemen güncellenir
-- **Lisans:** Ayarlar → Sistem'de yeni seçenek; tam metin internetsiz de okunabilir
+- **Ortak servis modu:** Ayarlar → Sistem'deki tek bir kumanda tüm MG4 uygulamaları için açar (1, 3 veya 7 gün) ve kapatır. Servis modunda Task Manager direksiyon tuşunu araca bırakır ve güncelleme önermez; bitince kendiliğinden eski haline döner
+- **Launcher'dan tema:** MG4 Launcher ile gündüz/gece teması uygulamayı yeniden açmadan aynı anda değişir
+- **Günlükler:** ağ hatasından sonra gönderim, araç kapatıldıktan sonra bile kendiliğinden sürer
+- **MG4 Store:** atlanan bir sürüm artık önerilmez
+- «Kaldır» kırmızı, diğer MG4 uygulamalarındaki gibi
 
 ---
 
 <!-- lang:pl -->
 ### 🇵🇱 Polski
 
-Wersje 1.5.1 i 1.5.2 nigdy nie zostały wydane: ta wersja zawiera obie.
-- **Aplikacje 360 nie są już zamykane:** MG4 Vista i inne aplikacje zastępujące kamerę zostają otwarte nawet po „Zamknij wszystko”, więc na wstecznym kamera zawsze się otwiera. Chronione są też aplikacje MG4 działające w tle (Clima, Radio, ADB, Voice, Store, Games)
-- **Bezpieczniejsze aktualizacje:** przed instalacją aplikacja sprawdza, czy pobrany plik jest dokładnie tym opublikowanym; jeśli nie, odrzuca go
-- **Dzienniki:** teraz naprawdę są wysyłane; jeśli wysyłanie się nie uda, aplikacja sama spróbuje ponownie po 10 minutach
-- **Nowa ikona** w stylu innych aplikacji MG4, jasna w motywie dziennym i ciemna w nocnym
-- **X i koło zębate** takie same we wszystkich aplikacjach MG4: duże przyciski w prawym górnym rogu, okrągły X w ustawieniach
-- **Ikony aplikacji MG4** na liście jasne lub ciemne zależnie od motywu, aktualizowane od razu po zmianie motywu
-- **Licencja:** nowa pozycja w Ustawienia → System, z pełnym tekstem do przeczytania także bez internetu
+- **Wspólny tryb serwisowy:** w Ustawienia → System jeden przełącznik włącza go (1, 3 lub 7 dni) i wyłącza dla wszystkich aplikacji MG4. W trybie serwisowym Task Manager zostawia przycisk na kierownicy autu i nie proponuje aktualizacji; po zakończeniu sam wraca do poprzedniego stanu
+- **Motyw z launchera:** z MG4 Launcher motyw dzień/noc zmienia się w tej samej chwili, bez ponownego otwierania aplikacji
+- **Logi:** po błędzie sieci wysyłanie samo się wznawia, także po wyłączeniu auta
+- **MG4 Store:** pominięta wersja nie jest już proponowana
+- «Odinstaluj» na czerwono, jak w innych aplikacjach MG4

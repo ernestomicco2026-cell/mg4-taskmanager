@@ -333,6 +333,8 @@ def main(build):
                           ("android:theme", Ref(THEME_DEVICE_DEFAULT_NO_ACTION_BAR))], [
             # 1.5.3: icona chiara per il tema giorno (launcher, Store e Task Manager la leggono da qui)
             E("meta-data", [("android:name", "mg4.icona_giorno"), ("android:resource", Ref(ID_DRAWABLE_IC_DAY))]),
+            # 1.5.4: segue l'officina comune di tutte le app MG4 (Android lo salva come numero 1; lo Store lo legge)
+            E("meta-data", [("android:name", "mg4.officina_comune"), ("android:value", 1)]),
             E("activity", [("android:name", PKG + ".MainActivity"), ("android:label", "Task Manager"),
                            ("android:exported", True), ("android:launchMode", 2),
                            ("android:excludeFromRecents", True), ("android:configChanges", Hex(config_changes))], [
@@ -363,6 +365,8 @@ def main(build):
                           ("android:exported", True)]),
             E("receiver", [("android:name", PKG + ".InstallReceiver"), ("android:exported", False)]),
             E("receiver", [("android:name", PKG + ".UninstallReceiver"), ("android:exported", False)]),
+            # 1.5.4: allarme alla scadenza dell'officina comune
+            E("receiver", [("android:name", PKG + ".OfficinaReceiver"), ("android:exported", False)]),
             E("receiver", [("android:name", PKG + ".BootReceiver"), ("android:exported", True)], [
                 E("intent-filter", [], [
                     E("action", [("android:name", "android.intent.action.BOOT_COMPLETED")]),
